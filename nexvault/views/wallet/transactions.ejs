@@ -1,0 +1,37 @@
+<%- include('../partials/app-layout-open') %>
+
+<div class="nv-page-header">
+  <h1 class="nv-page-title">Transaction History</h1>
+</div>
+
+<div class="glass-card rounded-2xl overflow-hidden">
+  <% if (transactions.length === 0) { %>
+    <div class="text-center py-16 text-gray-500">
+      <p class="text-5xl mb-4">&#128176;</p>
+      <p>No transactions yet.</p>
+      <a href="/wallet/deposit" class="nv-btn-primary mt-6 inline-block">Make a Deposit</a>
+    </div>
+  <% } else { %>
+    <table class="nv-table w-full">
+      <thead><tr class="nv-table-head"><th>Type</th><th>Amount</th><th>Currency</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        <% transactions.forEach(tx => { %>
+          <tr class="nv-table-row">
+            <td>
+              <span class="nv-badge <%= tx.type === 'deposit' ? 'text-emerald border-emerald/30 bg-emerald/10' : 'text-red-400 border-red-400/30 bg-red-400/10' %>">
+                <%= tx.type === 'deposit' ? '↓ Deposit' : '↑ Withdrawal' %>
+              </span>
+            </td>
+            <td class="font-mono font-semibold">$<%= parseFloat(tx.amount).toFixed(2) %></td>
+            <td><%= tx.currency %></td>
+            <td class="text-gray-400 text-sm"><%= tx.method %></td>
+            <td><span class="nv-status-badge nv-status-<%= tx.status %>"><%= tx.status %></span></td>
+            <td class="text-xs text-gray-400"><%= new Date(tx.created_at).toLocaleString() %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<%- include('../partials/app-layout-close') %>

@@ -1,0 +1,85 @@
+<%- include('../partials/app-layout-open') %>
+
+<div class="nv-page-header">
+  <h1 class="nv-page-title">Help Center</h1>
+  <a href="/support/faq" class="nv-btn-ghost">View FAQ</a>
+</div>
+
+<%- include('../partials/flash') %>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
+  <!-- Contact form -->
+  <div class="glass-card p-6 rounded-2xl">
+    <h2 class="font-semibold text-lg mb-6">Submit a Support Ticket</h2>
+    <% if (user) { %>
+      <form action="/support/ticket" method="POST" class="nv-form">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <div class="nv-form-group">
+          <label class="nv-label">Category</label>
+          <select name="category" class="nv-select" required>
+            <option value="">Select category</option>
+            <option value="account">Account</option>
+            <option value="deposits">Deposits</option>
+            <option value="withdrawals">Withdrawals</option>
+            <option value="trading">Trading</option>
+            <option value="technical">Technical Issue</option>
+            <option value="other">Other</option>
+          </select>
+        </div>
+        <div class="nv-form-group">
+          <label class="nv-label">Subject</label>
+          <input type="text" name="subject" class="nv-input" placeholder="Brief description of your issue" required maxlength="300" />
+        </div>
+        <div class="nv-form-group">
+          <label class="nv-label">Message</label>
+          <textarea name="body" class="nv-input h-32" placeholder="Describe your issue in detail..." required></textarea>
+        </div>
+        <button type="submit" class="nv-btn-primary">Submit Ticket</button>
+      </form>
+    <% } else { %>
+      <p class="text-gray-400 text-sm">Please <a href="/auth/login" class="text-gold hover:underline">sign in</a> to submit a support ticket.</p>
+    <% } %>
+  </div>
+
+  <!-- Quick help -->
+  <div class="space-y-4">
+    <div class="glass-card p-6 rounded-2xl">
+      <h2 class="font-semibold text-lg mb-4">Quick Help</h2>
+      <div class="space-y-3">
+        <a href="/support/faq" class="flex items-center gap-3 p-3 bg-white/5 rounded-xl hover:bg-white/10 transition-colors">
+          <span class="text-2xl">&#10067;</span>
+          <div><p class="font-semibold text-sm">FAQ</p><p class="text-xs text-gray-400">Common questions answered</p></div>
+        </a>
+        <a href="/education" class="flex items-center gap-3 p-3 bg-white/5 rounded-xl hover:bg-white/10 transition-colors">
+          <span class="text-2xl">&#127891;</span>
+          <div><p class="font-semibold text-sm">Trading Academy</p><p class="text-xs text-gray-400">Learn how to trade</p></div>
+        </a>
+        <a href="/about" class="flex items-center gap-3 p-3 bg-white/5 rounded-xl hover:bg-white/10 transition-colors">
+          <span class="text-2xl">&#8505;</span>
+          <div><p class="font-semibold text-sm">About NexVault</p><p class="text-xs text-gray-400">Platform information</p></div>
+        </a>
+      </div>
+    </div>
+
+    <!-- My Tickets -->
+    <div class="glass-card p-6 rounded-2xl">
+      <h2 class="font-semibold text-lg mb-4">My Tickets</h2>
+      <% if (!user) { %>
+        <p class="text-gray-500 text-sm">Sign in to view tickets.</p>
+      <% } else if (!tickets || tickets.length === 0) { %>
+        <p class="text-gray-500 text-sm">No tickets submitted yet.</p>
+      <% } else { %>
+        <div class="space-y-2">
+          <% tickets.forEach(t => { %>
+            <div class="flex items-center justify-between p-3 bg-white/5 rounded-xl text-sm">
+              <div><p class="font-semibold"><%= t.subject.slice(0,40) %><%= t.subject.length > 40 ? '...' : '' %></p><p class="text-xs text-gray-400"><%= t.category %></p></div>
+              <span class="nv-status-badge nv-status-<%= t.status %>"><%= t.status %></span>
+            </div>
+          <% }); %>
+        </div>
+      <% } %>
+    </div>
+  </div>
+</div>
+
+<%- include('../partials/app-layout-close') %>

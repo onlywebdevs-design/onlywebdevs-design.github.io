@@ -1,0 +1,100 @@
+<header class="nv-header" id="mainHeader">
+  <div class="nv-header-inner">
+    <!-- Logo -->
+    <a href="<%= user ? '/dashboard' : '/' %>" class="nv-logo" aria-label="NexVault Home">
+      <span class="nv-logo-icon">&#9670;</span>
+      <span class="nv-logo-text">Nex<span class="text-gold">Vault</span></span>
+    </a>
+
+    <!-- Desktop Nav -->
+    <nav class="nv-nav" aria-label="Main navigation">
+      <% if (user) { %>
+        <a href="/dashboard" class="nv-nav-link <%= currentPath === '/dashboard' ? 'active' : '' %>">Dashboard</a>
+        <a href="/markets" class="nv-nav-link <%= currentPath.startsWith('/markets') ? 'active' : '' %>">Markets</a>
+        <a href="/trading" class="nv-nav-link <%= currentPath.startsWith('/trading') ? 'active' : '' %>">Trade</a>
+        <a href="/portfolio" class="nv-nav-link <%= currentPath.startsWith('/portfolio') ? 'active' : '' %>">Portfolio</a>
+        <a href="/wallet" class="nv-nav-link <%= currentPath.startsWith('/wallet') ? 'active' : '' %>">Wallet</a>
+      <% } else { %>
+        <a href="/markets" class="nv-nav-link">Markets</a>
+        <a href="/about" class="nv-nav-link">About</a>
+        <a href="/education" class="nv-nav-link">Academy</a>
+        <a href="/support/faq" class="nv-nav-link">FAQ</a>
+      <% } %>
+    </nav>
+
+    <!-- Right controls -->
+    <div class="nv-header-right">
+      <% if (user) { %>
+        <!-- Notifications bell -->
+        <div class="nv-notif-wrapper" id="notifBell">
+          <button class="nv-icon-btn" id="notifToggle" aria-label="Notifications" aria-expanded="false">
+            <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" /></svg>
+            <span class="nv-notif-dot hidden" id="notifDot"></span>
+          </button>
+          <div class="nv-notif-dropdown hidden" id="notifDropdown" role="menu">
+            <div class="nv-notif-header">
+              <span>Notifications</span>
+              <button class="text-xs text-gold hover:underline" id="markAllRead">Mark all read</button>
+            </div>
+            <div id="notifList" class="nv-notif-list">
+              <p class="text-sm text-gray-400 p-4">Loading...</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- User menu -->
+        <div class="nv-user-wrapper" id="userMenu">
+          <button class="nv-user-btn" id="userMenuToggle" aria-label="User menu" aria-expanded="false">
+            <div class="nv-avatar">
+              <%= user.username.charAt(0).toUpperCase() %>
+            </div>
+            <span class="nv-username hidden lg:inline"><%= user.username %></span>
+            <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" /></svg>
+          </button>
+          <div class="nv-user-dropdown hidden" id="userDropdown" role="menu">
+            <a href="/dashboard" class="nv-dropdown-item" role="menuitem">Dashboard</a>
+            <% if (user.role === 'admin') { %>
+              <a href="/admin/dashboard" class="nv-dropdown-item text-gold" role="menuitem">Admin Panel</a>
+            <% } %>
+            <a href="/profile" class="nv-dropdown-item" role="menuitem">Profile</a>
+            <a href="/settings" class="nv-dropdown-item" role="menuitem">Settings</a>
+            <a href="/referral" class="nv-dropdown-item" role="menuitem">Refer & Earn</a>
+            <hr class="border-white/10 my-1" />
+            <form action="/auth/logout" method="POST" class="block">
+              <button type="submit" class="nv-dropdown-item w-full text-left text-red-400">Sign Out</button>
+            </form>
+          </div>
+        </div>
+      <% } else { %>
+        <a href="/auth/login" class="nv-btn-ghost">Sign In</a>
+        <a href="/auth/signup" class="nv-btn-primary">Get Started</a>
+      <% } %>
+
+      <!-- Mobile menu toggle -->
+      <button class="nv-mobile-toggle lg:hidden" id="mobileMenuToggle" aria-label="Toggle mobile menu">
+        <span></span><span></span><span></span>
+      </button>
+    </div>
+  </div>
+
+  <!-- Mobile Nav -->
+  <nav class="nv-mobile-nav hidden" id="mobileNav">
+    <% if (user) { %>
+      <a href="/dashboard" class="nv-mobile-link">Dashboard</a>
+      <a href="/markets" class="nv-mobile-link">Markets</a>
+      <a href="/trading" class="nv-mobile-link">Trade</a>
+      <a href="/portfolio" class="nv-mobile-link">Portfolio</a>
+      <a href="/wallet" class="nv-mobile-link">Wallet</a>
+      <a href="/settings" class="nv-mobile-link">Settings</a>
+      <form action="/auth/logout" method="POST">
+        <button class="nv-mobile-link text-red-400 w-full text-left">Sign Out</button>
+      </form>
+    <% } else { %>
+      <a href="/markets" class="nv-mobile-link">Markets</a>
+      <a href="/about" class="nv-mobile-link">About</a>
+      <a href="/education" class="nv-mobile-link">Academy</a>
+      <a href="/auth/login" class="nv-mobile-link">Sign In</a>
+      <a href="/auth/signup" class="nv-mobile-link text-gold">Get Started</a>
+    <% } %>
+  </nav>
+</header>

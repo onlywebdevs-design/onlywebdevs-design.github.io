@@ -1,0 +1,87 @@
+<%- include('../partials/app-layout-open') %>
+
+<div class="nv-page-header">
+  <h1 class="nv-page-title">Wallet</h1>
+  <div class="flex gap-3">
+    <a href="/wallet/deposit" class="nv-btn-primary">+ Deposit</a>
+    <a href="/wallet/withdraw" class="nv-btn-ghost">Withdraw</a>
+  </div>
+</div>
+
+<!-- Balance Cards -->
+<div class="nv-stats-grid mb-6">
+  <div class="nv-stat-card glass-card">
+    <p class="nv-stat-label">Available Balance</p>
+    <p class="nv-stat-value text-gold text-3xl">$<%= parseFloat(balance?.available || 0).toLocaleString('en-US', {minimumFractionDigits: 2}) %></p>
+  </div>
+  <div class="nv-stat-card glass-card">
+    <p class="nv-stat-label">Locked (Margin)</p>
+    <p class="nv-stat-value text-cyan">$<%= parseFloat(balance?.locked || 0).toFixed(2) %></p>
+  </div>
+  <div class="nv-stat-card glass-card">
+    <p class="nv-stat-label">Total Deposited</p>
+    <p class="nv-stat-value">$<%= parseFloat(balance?.total_deposited || 0).toFixed(2) %></p>
+  </div>
+  <div class="nv-stat-card glass-card">
+    <p class="nv-stat-label">Total Withdrawn</p>
+    <p class="nv-stat-value">$<%= parseFloat(balance?.total_withdrawn || 0).toFixed(2) %></p>
+  </div>
+</div>
+
+<!-- Demo notice -->
+<div class="nv-info-box mb-6">
+  <p>&#9888; <strong>Demo Platform:</strong> All deposits and withdrawals are simulated and require admin approval. No real funds are transferred.</p>
+</div>
+
+<!-- Deposits -->
+<div class="glass-card p-6 rounded-2xl mb-6">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="font-semibold text-lg">Recent Deposits</h2>
+    <a href="/wallet/deposit" class="nv-btn-primary text-sm">New Deposit</a>
+  </div>
+  <% if (deposits.length === 0) { %>
+    <p class="text-gray-500 text-center py-6">No deposits yet.</p>
+  <% } else { %>
+    <table class="nv-table w-full">
+      <thead><tr class="nv-table-head"><th>Amount</th><th>Method</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        <% deposits.forEach(d => { %>
+          <tr class="nv-table-row">
+            <td class="font-mono font-semibold">$<%= parseFloat(d.amount).toFixed(2) %></td>
+            <td><%= d.method %></td>
+            <td><span class="nv-status-badge nv-status-<%= d.status %>"><%= d.status %></span></td>
+            <td class="text-xs text-gray-400"><%= new Date(d.created_at).toLocaleString() %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<!-- Withdrawals -->
+<div class="glass-card p-6 rounded-2xl">
+  <div class="flex items-center justify-between mb-4">
+    <h2 class="font-semibold text-lg">Recent Withdrawals</h2>
+    <a href="/wallet/withdraw" class="nv-btn-ghost text-sm">New Withdrawal</a>
+  </div>
+  <% if (withdrawals.length === 0) { %>
+    <p class="text-gray-500 text-center py-6">No withdrawals yet.</p>
+  <% } else { %>
+    <table class="nv-table w-full">
+      <thead><tr class="nv-table-head"><th>Amount</th><th>Method</th><th>Destination</th><th>Status</th><th>Date</th></tr></thead>
+      <tbody>
+        <% withdrawals.forEach(w => { %>
+          <tr class="nv-table-row">
+            <td class="font-mono font-semibold">$<%= parseFloat(w.amount).toFixed(2) %></td>
+            <td><%= w.method %></td>
+            <td class="text-gray-400 text-sm"><%= w.destination.length > 20 ? w.destination.slice(0,20) + '...' : w.destination %></td>
+            <td><span class="nv-status-badge nv-status-<%= w.status %>"><%= w.status %></span></td>
+            <td class="text-xs text-gray-400"><%= new Date(w.created_at).toLocaleString() %></td>
+          </tr>
+        <% }); %>
+      </tbody>
+    </table>
+  <% } %>
+</div>
+
+<%- include('../partials/app-layout-close') %>

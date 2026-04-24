@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | NexVault</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body class="bg-space text-platinum font-inter antialiased">
+  <div class="demo-banner">&#9888; EDUCATIONAL DEMO PLATFORM</div>
+  <%- include('partials/header') %>
+
+  <div class="container mx-auto px-6 py-16 max-w-4xl">
+    <div class="text-center mb-12">
+      <h1 class="text-4xl font-bold mb-4">Contact Us</h1>
+      <p class="text-gray-400">Questions about the platform? We're here to help.</p>
+    </div>
+
+    <%- include('partials/flash') %>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+      <div class="glass-card p-8 rounded-2xl">
+        <form action="/contact" method="POST" class="nv-form">
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+          <div class="nv-form-group">
+            <label class="nv-label">Name</label>
+            <input type="text" name="name" class="nv-input" placeholder="Your name" required />
+          </div>
+          <div class="nv-form-group">
+            <label class="nv-label">Email</label>
+            <input type="email" name="email" class="nv-input" placeholder="your@email.com" required />
+          </div>
+          <div class="nv-form-group">
+            <label class="nv-label">Subject</label>
+            <input type="text" name="subject" class="nv-input" placeholder="What's this about?" required />
+          </div>
+          <div class="nv-form-group">
+            <label class="nv-label">Message</label>
+            <textarea name="message" class="nv-input h-32" placeholder="Your message..." required></textarea>
+          </div>
+          <button type="submit" class="nv-btn-primary w-full nv-btn-lg">Send Message</button>
+        </form>
+      </div>
+
+      <div class="space-y-6">
+        <div class="glass-card p-6 rounded-2xl">
+          <h3 class="font-semibold text-lg mb-4">Other Ways to Reach Us</h3>
+          <div class="space-y-4">
+            <div class="flex items-start gap-3">
+              <span class="text-gold text-xl">&#9993;</span>
+              <div><p class="font-semibold text-sm">Email</p><p class="text-gray-400 text-sm">support@nexvault.io (simulated)</p></div>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="text-gold text-xl">&#128276;</span>
+              <div><p class="font-semibold text-sm">Support Tickets</p><p class="text-gray-400 text-sm"><a href="/support" class="text-gold hover:underline">Open a ticket</a> for account-related issues.</p></div>
+            </div>
+            <div class="flex items-start gap-3">
+              <span class="text-gold text-xl">&#10067;</span>
+              <div><p class="font-semibold text-sm">FAQ</p><p class="text-gray-400 text-sm"><a href="/support/faq" class="text-gold hover:underline">Browse our FAQ</a> for quick answers.</p></div>
+            </div>
+          </div>
+        </div>
+        <div class="glass-card p-6 rounded-2xl bg-gold/5 border border-gold/20">
+          <p class="text-gold font-semibold mb-2">Demo Platform Reminder</p>
+          <p class="text-gray-400 text-sm">NexVault is an educational simulator. All support queries relate to the demo platform only. No real financial advice is provided.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <%- include('partials/footer') %>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+  <script src="/js/gsap-init.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>
