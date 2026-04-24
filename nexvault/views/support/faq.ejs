@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | NexVault</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body class="bg-space text-platinum font-inter antialiased">
+  <div class="demo-banner">&#9888; EDUCATIONAL DEMO PLATFORM</div>
+  <%- include('../partials/header') %>
+
+  <div class="container mx-auto px-6 py-16 max-w-4xl">
+    <div class="text-center mb-12">
+      <h1 class="text-4xl font-bold mb-4">Frequently Asked Questions</h1>
+      <p class="text-gray-400">Everything you need to know about NexVault.</p>
+    </div>
+
+    <% Object.keys(grouped).forEach(category => { %>
+      <div class="mb-8">
+        <h2 class="text-xl font-bold text-gold mb-4 capitalize"><%= category %></h2>
+        <div class="space-y-3">
+          <% grouped[category].forEach((faq, idx) => { %>
+            <div class="glass-card rounded-xl overflow-hidden">
+              <button class="nv-faq-toggle w-full text-left p-5 flex items-center justify-between font-medium hover:bg-white/5 transition-colors"
+                data-target="faq-<%= category %>-<%= idx %>">
+                <%= faq.question %>
+                <svg class="nv-faq-icon flex-shrink-0 transition-transform" xmlns="http://www.w3.org/2000/svg" width="20" height="20" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7"/></svg>
+              </button>
+              <div class="nv-faq-body hidden px-5 pb-5 text-gray-400 text-sm leading-relaxed" id="faq-<%= category %>-<%= idx %>">
+                <%= faq.answer %>
+              </div>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+    <% }); %>
+
+    <div class="text-center mt-12">
+      <p class="text-gray-400 mb-4">Can't find your answer?</p>
+      <a href="/support" class="nv-btn-primary">Contact Support</a>
+    </div>
+  </div>
+
+  <%- include('../partials/footer') %>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+  <script src="/js/gsap-init.js"></script>
+  <script src="/js/main.js"></script>
+  <script>
+    document.querySelectorAll('.nv-faq-toggle').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const body = document.getElementById(btn.dataset.target);
+        const icon = btn.querySelector('.nv-faq-icon');
+        const isOpen = !body.classList.contains('hidden');
+        body.classList.toggle('hidden');
+        icon.style.transform = isOpen ? '' : 'rotate(180deg)';
+      });
+    });
+  </script>
+</body>
+</html>

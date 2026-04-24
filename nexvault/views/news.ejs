@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | NexVault</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body class="bg-space text-platinum font-inter antialiased">
+  <div class="demo-banner">&#9888; EDUCATIONAL DEMO PLATFORM – All news is simulated for educational purposes.</div>
+  <%- include('partials/header') %>
+
+  <div class="container mx-auto px-6 py-16 max-w-5xl">
+    <div class="mb-10">
+      <h1 class="text-4xl font-bold mb-2">Market News &amp; Updates</h1>
+      <p class="text-gray-400">Simulated market news for educational purposes only.</p>
+    </div>
+
+    <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+      <% articles.forEach((article, idx) => { %>
+        <article class="glass-card p-6 rounded-2xl hover:border-gold/20 border border-transparent transition-all <%= idx === 0 ? 'lg:col-span-2' : '' %>">
+          <div class="flex items-center gap-2 mb-3">
+            <span class="nv-badge text-xs"><%= article.category %></span>
+            <span class="text-gray-500 text-xs"><%= new Date(article.published_at).toLocaleDateString('en-US', {month: 'long', day: 'numeric', year: 'numeric'}) %></span>
+          </div>
+          <h2 class="font-bold text-xl mb-2 leading-tight"><%= article.title %></h2>
+          <p class="text-gray-400 text-sm mb-4"><%= article.excerpt %></p>
+          <p class="text-xs text-gray-600">By <%= article.author %> &bull; Simulated article</p>
+        </article>
+      <% }); %>
+    </div>
+  </div>
+
+  <%- include('partials/footer') %>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+  <script src="/js/gsap-init.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

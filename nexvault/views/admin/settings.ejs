@@ -1,0 +1,22 @@
+<%- include('../partials/app-layout-open') %>
+
+<div class="nv-page-header">
+  <h1 class="nv-page-title">Global Settings</h1>
+</div>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+  <% settings.forEach(setting => { %>
+    <div class="glass-card p-6 rounded-2xl">
+      <p class="font-semibold mb-1"><%= setting.key.replace(/_/g, ' ').toUpperCase() %></p>
+      <p class="text-xs text-gray-500 mb-4"><%= setting.description || 'Platform setting' %></p>
+      <form action="/admin/settings" method="POST" class="flex gap-3">
+        <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+        <input type="hidden" name="key" value="<%= setting.key %>" />
+        <input type="text" name="value" value="<%= setting.value %>" class="nv-input flex-1" />
+        <button type="submit" class="nv-btn-primary text-sm">Save</button>
+      </form>
+    </div>
+  <% }); %>
+</div>
+
+<%- include('../partials/app-layout-close') %>

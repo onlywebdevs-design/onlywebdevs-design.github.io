@@ -1,0 +1,135 @@
+<%- include('../partials/app-layout-open', { extraHead: '<link rel="stylesheet" href="/css/main.css" />' }) %>
+
+<div class="nv-trading-layout">
+
+  <!-- Asset Selector + Chart -->
+  <div class="nv-chart-panel glass-card">
+    <div class="nv-chart-header">
+      <div class="nv-asset-selector">
+        <select id="assetSelector" class="nv-select">
+          <% assets.forEach(asset => { %>
+            <option value="<%= asset.symbol %>" data-id="<%= asset.id %>" <%= selectedAsset && selectedAsset.id === asset.id ? 'selected' : '' %>>
+              <%= asset.symbol %> – <%= asset.name %>
+            </option>
+          <% }); %>
+        </select>
+      </div>
+      <div class="nv-chart-info" id="chartInfo">
+        <div>
+          <p class="text-2xl font-bold font-mono" id="currentPrice">
+            $<%= priceData ? parseFloat(priceData.price).toLocaleString('en-US', {minimumFractionDigits: 2}) : '...' %>
+          </p>
+          <p class="text-sm font-mono <%= (priceData?.change24h || 0) >= 0 ? 'text-emerald' : 'text-red-400' %>" id="priceChange">
+            <%= (priceData?.change24h || 0) >= 0 ? '+' : '' %><%= (priceData?.change24h || 0).toFixed(2) %>%
+          </p>
+        </div>
+        <div class="flex gap-2 text-xs text-gray-400">
+          <button class="nv-tf-btn active" data-tf="1m">1M</button>
+          <button class="nv-tf-btn" data-tf="5m">5M</button>
+          <button class="nv-tf-btn" data-tf="1h">1H</button>
+          <button class="nv-tf-btn" data-tf="1d">1D</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Chart container -->
+    <div id="tradingChart" style="height:380px; width:100%;"></div>
+  </div>
+
+  <!-- Order Form + Positions -->
+  <div class="nv-order-panel">
+    <!-- Balance -->
+    <div class="glass-card p-4 rounded-xl mb-4">
+      <p class="text-xs text-gray-400 uppercase tracking-widest">Available</p>
+      <p class="text-xl font-bold text-gold" id="orderBalance">
+        $<%= parseFloat(balance?.available || 0).toLocaleString('en-US', {minimumFractionDigits: 2}) %>
+      </p>
+    </div>
+
+    <!-- Buy/Sell toggle -->
+    <div class="nv-bs-toggle mb-4">
+      <button class="nv-bs-btn active" id="btnBuy" data-side="buy">BUY / LONG</button>
+      <button class="nv-bs-btn" id="btnSell" data-side="sell">SELL / SHORT</button>
+    </div>
+
+    <!-- Order form -->
+    <form id="orderForm" class="nv-form space-y-4">
+      <input type="hidden" id="orderSide" value="buy" />
+      <input type="hidden" id="orderAssetId" value="<%= selectedAsset?.id %>" />
+
+      <div class="nv-form-group">
+        <label class="nv-label">Quantity</label>
+        <input type="number" id="orderQty" class="nv-input" placeholder="0.001" step="0.001" min="0.001" required />
+      </div>
+
+      <div class="nv-form-group">
+        <label class="nv-label">Leverage: <span id="levDisplay" class="text-gold">1x</span></label>
+        <input type="range" id="orderLeverage" min="1" max="<%= selectedAsset?.leverage_max || 10 %>" value="1" class="w-full accent-gold" />
+        <div class="flex justify-between text-xs text-gray-500 mt-1"><span>1x</span><span><%= selectedAsset?.leverage_max || 10 %>x</span></div>
+      </div>
+
+      <div class="grid grid-cols-2 gap-3">
+        <div class="nv-form-group">
+          <label class="nv-label text-xs">Stop Loss</label>
+          <input type="number" id="orderSL" class="nv-input text-sm" placeholder="Optional" step="0.01" />
+        </div>
+        <div class="nv-form-group">
+          <label class="nv-label text-xs">Take Profit</label>
+          <input type="number" id="orderTP" class="nv-input text-sm" placeholder="Optional" step="0.01" />
+        </div>
+      </div>
+
+      <!-- Margin preview -->
+      <div class="nv-margin-preview glass-card p-3 rounded-xl text-sm">
+        <div class="flex justify-between"><span class="text-gray-400">Est. Margin</span><span class="font-mono" id="estMargin">$0.00</span></div>
+        <div class="flex justify-between"><span class="text-gray-400">Notional</span><span class="font-mono" id="estNotional">$0.00</span></div>
+        <div class="flex justify-between"><span class="text-gray-400">Fee (0.1%)</span><span class="font-mono" id="estFee">$0.00</span></div>
+      </div>
+
+      <button type="submit" class="nv-btn-primary w-full nv-btn-lg" id="placeOrderBtn">
+        PLACE BUY ORDER
+      </button>
+    </form>
+
+    <!-- Open positions mini list -->
+    <div class="mt-6">
+      <div class="flex items-center justify-between mb-3">
+        <h3 class="font-semibold text-sm">Open Positions (<%= openTrades.length %>)</h3>
+        <a href="/portfolio/positions" class="text-xs text-gold hover:underline">Manage</a>
+      </div>
+      <div id="openPositionsList" class="space-y-2 max-h-48 overflow-y-auto">
+        <% if (openTrades.length === 0) { %>
+          <p class="text-gray-500 text-xs">No open positions.</p>
+        <% } else { %>
+          <% openTrades.forEach(t => { %>
+            <div class="flex items-center justify-between text-xs p-3 glass-card rounded-xl" data-position-id="<%= t.id %>">
+              <div>
+                <span class="font-semibold"><%= t.symbol %></span>
+                <span class="nv-side-badge nv-side-<%= t.side %> ml-1 text-xs"><%= t.side.toUpperCase() %></span>
+                <span class="text-gray-400 ml-1"><%= parseFloat(t.quantity).toFixed(4) %></span>
+              </div>
+              <div class="flex items-center gap-2">
+                <span class="font-mono <%= t.unrealizedPnl >= 0 ? 'text-emerald' : 'text-red-400' %>" data-pos-pnl="<%= t.id %>">
+                  <%= t.unrealizedPnl >= 0 ? '+' : '' %>$<%= t.unrealizedPnl.toFixed(2) %>
+                </span>
+                <button class="close-position-btn text-red-400 hover:text-red-300 text-xs px-2 py-1 border border-red-400/30 rounded" data-id="<%= t.id %>">Close</button>
+              </div>
+            </div>
+          <% }); %>
+        <% } %>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const CHART_DATA = <%- chartData %>;
+const CURRENT_ASSET = { id: '<%= selectedAsset?.id %>', symbol: '<%= selectedAsset?.symbol %>', leverageMax: <%= selectedAsset?.leverage_max || 10 %> };
+const CSRF = '<%= csrfToken %>';
+const BALANCE = <%= parseFloat(balance?.available || 0) %>;
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+<script src="/js/charts.js"></script>
+<script src="/js/trading.js"></script>
+
+<%- include('../partials/app-layout-close') %>

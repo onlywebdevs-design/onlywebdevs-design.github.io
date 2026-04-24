@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | NexVault</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body class="bg-space text-platinum font-inter antialiased">
+  <div class="demo-banner">&#9888; EDUCATIONAL DEMO PLATFORM</div>
+  <%- include('partials/header') %>
+  <div class="container mx-auto px-6 py-16 max-w-3xl">
+    <h1 class="text-4xl font-bold mb-8">Terms &amp; Conditions</h1>
+    <div class="glass-card p-8 rounded-2xl">
+      <p class="text-gray-400 mb-6"><em>Last updated: April 2026</em></p>
+      <h2 class="text-xl font-bold mb-3 text-gold">1. Acceptance</h2>
+      <p class="text-gray-300 mb-6">By creating an account or using NexVault, you acknowledge and agree to these terms and confirm your understanding that this is an educational simulation platform only.</p>
+      <h2 class="text-xl font-bold mb-3 text-gold">2. No Real Money</h2>
+      <p class="text-gray-300 mb-6">NexVault does not involve real money. All balances, deposits, withdrawals, trades, and profits/losses are entirely simulated and have no monetary value. NexVault is not a licensed broker or financial institution.</p>
+      <h2 class="text-xl font-bold mb-3 text-gold">3. Educational Purpose Only</h2>
+      <p class="text-gray-300 mb-6">The platform is provided for educational and practice purposes only. Nothing on this platform constitutes financial advice, investment advice, or a recommendation to trade real financial instruments.</p>
+      <h2 class="text-xl font-bold mb-3 text-gold">4. User Conduct</h2>
+      <p class="text-gray-300 mb-6">Users must not attempt to exploit the platform, create multiple accounts to circumvent limits, or misrepresent the platform as a real broker to third parties.</p>
+      <h2 class="text-xl font-bold mb-3 text-gold">5. Limitation of Liability</h2>
+      <p class="text-gray-300 mb-6">NexVault and its operators accept no liability for decisions made based on simulated trading results. No warranty is made regarding platform uptime or simulation accuracy.</p>
+      <h2 class="text-xl font-bold mb-3 text-gold">6. Termination</h2>
+      <p class="text-gray-300">Accounts may be suspended or terminated at admin discretion for violation of these terms.</p>
+    </div>
+  </div>
+  <%- include('partials/footer') %>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+  <script src="/js/gsap-init.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

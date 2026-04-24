@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | NexVault</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body class="bg-space text-platinum font-inter antialiased min-h-screen">
+  <div class="demo-banner">&#9888; EDUCATIONAL DEMO PLATFORM – No real money. Simulated balances only.</div>
+
+  <div class="nv-auth-layout">
+    <div class="nv-auth-left hidden lg:flex">
+      <div class="nv-auth-left-inner">
+        <a href="/" class="nv-logo mb-12 block"><span class="nv-logo-icon">&#9670;</span> <span class="nv-logo-text text-2xl">Nex<span class="text-gold">Vault</span></span></a>
+        <h2 class="text-4xl font-bold mb-4">Start Your<br/>Trading Journey.</h2>
+        <p class="text-gray-400 mb-8">Join thousands of traders mastering their skills on our risk-free simulator.</p>
+        <ul class="space-y-3">
+          <li class="flex items-center gap-3 text-sm text-gray-300"><span class="text-emerald text-lg">&#10003;</span> Zero real-money risk</li>
+          <li class="flex items-center gap-3 text-sm text-gray-300"><span class="text-emerald text-lg">&#10003;</span> 12+ tradeable assets</li>
+          <li class="flex items-center gap-3 text-sm text-gray-300"><span class="text-emerald text-lg">&#10003;</span> Professional charting tools</li>
+          <li class="flex items-center gap-3 text-sm text-gray-300"><span class="text-emerald text-lg">&#10003;</span> Real-time P&amp;L tracking</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="nv-auth-right">
+      <div class="nv-auth-form-wrap">
+        <a href="/" class="nv-logo mb-8 block lg:hidden"><span class="nv-logo-icon">&#9670;</span> <span class="nv-logo-text">Nex<span class="text-gold">Vault</span></span></a>
+        <h1 class="text-2xl font-bold mb-2">Create Account</h1>
+        <p class="text-gray-400 text-sm mb-8">Already have an account? <a href="/auth/login" class="text-gold hover:underline">Sign in</a></p>
+
+        <%- include('../partials/flash') %>
+
+        <form action="/auth/signup" method="POST" class="nv-form" novalidate>
+          <input type="hidden" name="_csrf" value="<%= csrfToken %>" />
+
+          <div class="grid grid-cols-2 gap-4">
+            <div class="nv-form-group">
+              <label for="username" class="nv-label">Username</label>
+              <input type="text" id="username" name="username" class="nv-input" placeholder="trader123"
+                value="<%= (flash && flash.old) ? flash.old.username || '' : '' %>" required minlength="3" maxlength="30" pattern="[a-zA-Z0-9_]+" />
+            </div>
+            <div class="nv-form-group">
+              <label for="email" class="nv-label">Email</label>
+              <input type="email" id="email" name="email" class="nv-input" placeholder="you@example.com"
+                value="<%= (flash && flash.old) ? flash.old.email || '' : '' %>" required />
+            </div>
+          </div>
+
+          <div class="nv-form-group">
+            <label for="password" class="nv-label">Password</label>
+            <div class="nv-input-wrap">
+              <input type="password" id="password" name="password" class="nv-input" placeholder="Min. 8 characters" required minlength="8" />
+              <button type="button" class="nv-password-toggle" data-target="password" aria-label="Show password">
+                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+              </button>
+            </div>
+            <div class="nv-password-strength mt-2 hidden" id="passStrength"></div>
+          </div>
+
+          <div class="nv-form-group">
+            <label for="confirmPassword" class="nv-label">Confirm Password</label>
+            <input type="password" id="confirmPassword" name="confirmPassword" class="nv-input" placeholder="Repeat password" required />
+          </div>
+
+          <div class="nv-form-group">
+            <label for="referral" class="nv-label">Referral Code <span class="text-gray-500">(optional)</span></label>
+            <input type="text" id="referral" name="referral" class="nv-input" placeholder="e.g. DEMO001" maxlength="20" />
+          </div>
+
+          <div class="nv-form-group">
+            <label class="flex items-start gap-3 cursor-pointer">
+              <input type="checkbox" name="terms" value="on" class="mt-1 accent-gold" required />
+              <span class="text-sm text-gray-400">I agree to the <a href="/terms" class="text-gold hover:underline">Terms &amp; Conditions</a> and <a href="/privacy" class="text-gold hover:underline">Privacy Policy</a>. I understand this is a demo simulator with no real funds.</span>
+            </label>
+          </div>
+
+          <button type="submit" class="nv-btn-primary w-full nv-btn-lg">Create Account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+  <script src="/js/gsap-init.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

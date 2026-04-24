@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title><%= title %> | NexVault</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body class="bg-space text-platinum font-inter antialiased">
+  <div class="demo-banner">&#9888; EDUCATIONAL DEMO PLATFORM</div>
+  <%- include('partials/header') %>
+
+  <div class="container mx-auto px-6 py-20 max-w-4xl">
+    <div class="text-center mb-16">
+      <h1 class="text-5xl font-bold mb-4">About <span class="text-gold">NexVault</span></h1>
+      <p class="text-gray-400 text-lg max-w-2xl mx-auto">A professional-grade trading simulation platform built for education and skill development.</p>
+    </div>
+
+    <div class="space-y-12">
+      <div class="glass-card p-8 rounded-2xl">
+        <h2 class="text-2xl font-bold mb-4">Our Mission</h2>
+        <p class="text-gray-300 leading-relaxed">NexVault was created to provide an accessible, realistic trading environment where traders of all levels can practice, learn, and develop confidence — without risking real capital. We believe financial education should be hands-on, immersive, and available to everyone.</p>
+      </div>
+
+      <div class="glass-card p-8 rounded-2xl">
+        <h2 class="text-2xl font-bold mb-6">Platform Features</h2>
+        <div class="grid grid-cols-2 gap-4">
+          <% [
+            ['Real-Time Simulation', 'Prices updated every 2 seconds via our simulation engine'],
+            ['Multi-Asset Trading', 'Crypto, Forex, Stocks, and Commodities'],
+            ['Advanced Risk Tools', 'Stop-loss, take-profit, and margin monitoring'],
+            ['Portfolio Analytics', 'Full P&L tracking and performance metrics'],
+            ['Education Academy', 'Curated courses and market analysis'],
+            ['Zero Real Risk', '100% simulated with no real funds involved']
+          ].forEach(([title, desc]) => { %>
+            <div class="p-4 bg-white/5 rounded-xl">
+              <p class="font-semibold text-gold mb-1">&#9670; <%= title %></p>
+              <p class="text-sm text-gray-400"><%= desc %></p>
+            </div>
+          <% }); %>
+        </div>
+      </div>
+
+      <div class="glass-card p-8 rounded-2xl bg-gold/5 border border-gold/20">
+        <h2 class="text-xl font-bold text-gold mb-3">&#9888; Important Disclaimer</h2>
+        <p class="text-gray-300 text-sm leading-relaxed">NexVault is an educational simulation platform. It is NOT a licensed broker, financial advisor, or investment platform. All balances, trades, deposits, and withdrawals are entirely simulated. No real money is ever deposited, withdrawn, or traded. Past simulated performance is not indicative of future results in real markets. Trading real financial instruments involves substantial risk of loss.</p>
+      </div>
+    </div>
+  </div>
+
+  <%- include('partials/footer') %>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.4/gsap.min.js"></script>
+  <script src="/js/gsap-init.js"></script>
+  <script src="/js/main.js"></script>
+</body>
+</html>

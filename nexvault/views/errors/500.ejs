@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" /><meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>500 – Server Error | NexVault</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/main.css" />
+</head>
+<body class="bg-space text-platinum font-inter antialiased min-h-screen flex items-center justify-center text-center p-6">
+  <div class="max-w-lg">
+    <p class="text-orange-400 text-8xl font-bold mb-4">500</p>
+    <h1 class="text-3xl font-bold mb-4">Server Error</h1>
+    <p class="text-gray-400 mb-4"><%= locals.message || 'An unexpected error occurred.' %></p>
+    <% if (locals.stack) { %>
+      <pre class="text-left text-xs text-gray-600 bg-black/30 p-4 rounded-xl overflow-auto max-h-48 mb-6"><%= stack %></pre>
+    <% } %>
+    <a href="/" class="nv-btn-primary">Go Home</a>
+  </div>
+</body>
+</html>
