@@ -1,0 +1,1505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"/>
+<title>Beast Games | Elite Registration</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin/>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;500;600;700;800;900&display=swap" rel="stylesheet"/>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<style>
+/*─────────────────────────────────────────
+  RESET & TOKENS
+─────────────────────────────────────────*/
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+:root{
+  --cyan:#00C0F8;
+  --pink:#F92471;
+  --green:#22c55e;
+  --dark:#0d1117;
+  --mid:#1e2535;
+  --glass:rgba(255,255,255,0.86);
+}
+html{scroll-behavior:smooth}
+body{
+  font-family:'Montserrat',sans-serif;
+  background:#e4eaf4;
+  min-height:100vh;
+  overflow-x:hidden;
+  cursor:none;
+}
+
+/*─────────────────────────────────────────
+  CANVAS GRID (background)
+─────────────────────────────────────────*/
+#gc{position:fixed;inset:0;z-index:0;pointer-events:none}
+.blobs{
+  position:fixed;inset:0;z-index:0;pointer-events:none;
+  background:
+    radial-gradient(ellipse 65% 55% at 8% 18%,rgba(0,192,248,.08) 0%,transparent 68%),
+    radial-gradient(ellipse 55% 60% at 92% 82%,rgba(249,36,113,.07) 0%,transparent 68%);
+}
+
+/*─────────────────────────────────────────
+  CUSTOM CURSOR
+─────────────────────────────────────────*/
+#cd{position:fixed;top:0;left:0;width:7px;height:7px;border-radius:50%;background:var(--cyan);pointer-events:none;z-index:9999;will-change:transform;transition:width .16s,height .16s,background .16s}
+#cr{position:fixed;top:0;left:0;width:36px;height:36px;border-radius:50%;border:1.5px solid rgba(0,192,248,.55);pointer-events:none;z-index:9998;will-change:transform;transition:width .26s cubic-bezier(.25,1,.5,1),height .26s cubic-bezier(.25,1,.5,1),border-color .2s}
+#ca{position:fixed;top:0;left:0;width:80px;height:80px;border-radius:50%;background:radial-gradient(circle,rgba(0,192,248,.09) 0%,transparent 70%);pointer-events:none;z-index:9997;will-change:transform}
+.spk{position:fixed;width:3px;height:3px;border-radius:50%;pointer-events:none;z-index:9996;opacity:0}
+body.chv #cd{width:11px;height:11px;background:var(--pink)}
+body.chv #cr{width:50px;height:50px;border-color:rgba(249,36,113,.42)}
+body.cck #cd{width:5px;height:5px;background:#fff}
+body.cck #cr{width:22px;height:22px}
+@media(max-width:639px){body{cursor:auto}#cd,#cr,#ca{display:none}}
+
+/*─────────────────────────────────────────
+  PAGE & CARD
+─────────────────────────────────────────*/
+.pw{
+  position:relative;z-index:10;
+  display:flex;align-items:center;justify-content:center;
+  min-height:100vh;padding:24px 16px;
+}
+.card{
+  width:100%;max-width:540px;
+  background:var(--glass);
+  backdrop-filter:blur(32px) saturate(1.7);
+  -webkit-backdrop-filter:blur(32px) saturate(1.7);
+  border:1px solid rgba(255,255,255,.82);
+  border-top:1px solid rgba(255,255,255,.96);
+  box-shadow:0 40px 80px rgba(0,0,0,.09),0 8px 24px rgba(0,192,248,.07);
+  border-radius:28px;
+  padding:36px 32px 32px;
+  position:relative;
+}
+.card::before{
+  content:'';position:absolute;top:0;left:14%;right:14%;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,192,248,.5),transparent);
+}
+@media(max-width:479px){
+  .card{padding:28px 18px 24px;border-radius:22px}
+}
+
+/*─────────────────────────────────────────
+  LOGO
+─────────────────────────────────────────*/
+.logo-row{display:flex;align-items:center;justify-content:center;gap:11px;margin-bottom:5px}
+.logo-badge{
+  width:44px;height:44px;border-radius:13px;
+  background:var(--dark);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 6px 18px rgba(0,0,0,.22);flex-shrink:0;
+}
+.logo-txt{font-size:1.55rem;font-weight:900;letter-spacing:-.03em;color:var(--dark);line-height:1}
+.logo-txt em{font-style:normal;color:var(--cyan)}
+.tagline{text-align:center;font-size:.71rem;font-weight:500;color:#7c8ea6;letter-spacing:.02em;margin-bottom:24px}
+.tagline b{color:var(--pink);font-weight:700}
+
+/*─────────────────────────────────────────
+  STEP BAR
+─────────────────────────────────────────*/
+.steps{display:flex;align-items:flex-start;margin-bottom:28px}
+.si{display:flex;flex-direction:column;align-items:center;gap:5px;flex:1;position:relative}
+.si:not(:last-child)::after{
+  content:'';position:absolute;top:13px;left:calc(50% + 17px);
+  width:calc(100% - 34px);height:2px;background:#dde4ec;border-radius:2px;
+  transition:background .5s;
+}
+.si.done:not(:last-child)::after{background:var(--cyan)}
+.si.active:not(:last-child)::after{background:linear-gradient(90deg,var(--cyan),#dde4ec)}
+.sc{
+  width:28px;height:28px;border-radius:50%;
+  border:2px solid #dde4ec;background:#fff;
+  display:flex;align-items:center;justify-content:center;
+  font-size:.67rem;font-weight:700;color:#94a3b8;
+  transition:all .32s;position:relative;z-index:1;flex-shrink:0;
+}
+.si.active .sc{border-color:var(--cyan);background:var(--cyan);color:#fff;box-shadow:0 0 0 4px rgba(0,192,248,.18)}
+.si.done   .sc{border-color:var(--cyan);background:var(--cyan);color:#fff}
+.sl{font-size:.58rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:#94a3b8;transition:color .3s;text-align:center}
+.si.active .sl{color:var(--cyan)}
+.si.done   .sl{color:#5a7a8a}
+
+/*─────────────────────────────────────────
+  STEP PANELS
+─────────────────────────────────────────*/
+.panel{display:none;overflow:visible}
+.panel.active{display:block}
+
+/*─────────────────────────────────────────
+  LABELS & FIELD GROUPS
+─────────────────────────────────────────*/
+.fl{display:block;font-size:.66rem;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:#617080;margin-bottom:7px;padding-left:4px}
+.fg{margin-bottom:15px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:13px}
+@media(max-width:430px){.grid2{grid-template-columns:1fr}}
+
+/*─────────────────────────────────────────
+  INPUTS (text / email)
+─────────────────────────────────────────*/
+.fw{position:relative}
+.fi-ico{position:absolute;left:15px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:#9eb0c4;pointer-events:none;transition:color .2s}
+.fw:focus-within .fi-ico{color:var(--cyan)}
+.fi-tick{position:absolute;right:15px;top:50%;transform:translateY(-50%);width:15px;height:15px;color:var(--green);opacity:0;pointer-events:none;transition:opacity .22s}
+
+.fi{
+  width:100%;border-radius:100px;
+  padding:13px 42px 13px 40px;
+  background:rgba(255,255,255,.94);
+  border:1.5px solid #dde4ec;
+  font-family:'Montserrat',sans-serif;font-size:.865rem;font-weight:500;color:#1a1a2e;
+  outline:none;display:block;
+  transition:border-color .22s,box-shadow .22s,transform .16s;
+}
+.fi::placeholder{color:#b9c5d2}
+.fi:focus{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,192,248,.15),0 4px 12px rgba(0,192,248,.07);transform:translateY(-1px)}
+.fi.valid{border-color:var(--green)}
+.fi.valid~.fi-tick{opacity:1}
+.fi.err{border-color:var(--pink);box-shadow:0 0 0 3px rgba(249,36,113,.11)}
+.fe{font-size:.66rem;color:var(--pink);font-weight:600;padding-left:5px;margin-top:5px;display:none}
+.fe.on{display:block}
+
+/*─────────────────────────────────────────
+  COUNTRY SELECTOR
+  The dropdown is PORTALLED to <body> so it
+  never gets clipped by any ancestor.
+─────────────────────────────────────────*/
+#country-hidden{display:none}
+
+.ctrig{
+  width:100%;border-radius:100px;
+  padding:13px 40px 13px 40px;
+  background:rgba(255,255,255,.94);
+  border:1.5px solid #dde4ec;
+  font-family:'Montserrat',sans-serif;font-size:.865rem;font-weight:500;
+  color:#b9c5d2;
+  display:flex;align-items:center;gap:9px;
+  cursor:none;user-select:none;position:relative;
+  transition:border-color .22s,box-shadow .22s,transform .16s;
+}
+.ctrig.filled{color:#1a1a2e}
+.ctrig.err{border-color:var(--pink);box-shadow:0 0 0 3px rgba(249,36,113,.11)}
+.ctrig.valid{border-color:var(--green)}
+.ctrig:focus,.ctrig.open{border-color:var(--cyan);box-shadow:0 0 0 3px rgba(0,192,248,.15),0 4px 12px rgba(0,192,248,.07);transform:translateY(-1px);outline:none}
+.ctrig-globe{
+  position:absolute;left:15px;top:50%;transform:translateY(-50%);
+  width:15px;height:15px;color:#9eb0c4;pointer-events:none;transition:color .2s;
+}
+.ctrig.open .ctrig-globe,.ctrig.filled .ctrig-globe{color:var(--cyan)}
+.ctrig-inner{display:flex;align-items:center;gap:8px;flex:1;overflow:hidden;min-width:0}
+.ctrig-flag{
+  width:22px;height:15px;border-radius:3px;object-fit:cover;
+  flex-shrink:0;display:none;
+  box-shadow:0 1px 4px rgba(0,0,0,.13);
+}
+.ctrig-val{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:.865rem}
+.ctrig-right{
+  position:absolute;right:15px;top:50%;transform:translateY(-50%);
+  width:15px;height:15px;pointer-events:none;
+}
+.ctrig-chev{color:var(--cyan);transition:transform .28s cubic-bezier(.34,1.56,.64,1)}
+.ctrig.open .ctrig-chev{transform:rotate(180deg)}
+.ctrig-vtick{color:var(--green);opacity:0;transition:opacity .2s;position:absolute;inset:0}
+.ctrig.valid:not(.open) .ctrig-chev{opacity:0}
+.ctrig.valid:not(.open) .ctrig-vtick{opacity:1}
+
+/* ── Portalled dropdown ── */
+#c-portal{
+  position:fixed;
+  background:#fff;
+  border:1.5px solid rgba(0,192,248,.22);
+  border-radius:20px;
+  box-shadow:0 24px 56px rgba(0,0,0,.14),0 4px 16px rgba(0,192,248,.1);
+  z-index:99999;
+  display:none;flex-direction:column;
+  min-width:240px;
+  overflow:hidden;
+}
+#c-portal.open{display:flex}
+
+.csw{padding:10px 12px 9px;border-bottom:1px solid rgba(0,0,0,.06);position:relative}
+.csico{position:absolute;left:22px;top:50%;transform:translateY(-50%);width:13px;height:13px;color:#9ca3af;pointer-events:none}
+.csi{
+  width:100%;padding:8px 12px 8px 32px;
+  border:1.5px solid #e2eaf2;border-radius:100px;
+  font-family:'Montserrat',sans-serif;font-size:.81rem;font-weight:500;
+  color:#1a1a2e;background:#f4f8fc;outline:none;
+  transition:border-color .18s,box-shadow .18s;
+}
+.csi:focus{border-color:var(--cyan);box-shadow:0 0 0 2px rgba(0,192,248,.14);background:#fff}
+.csi::placeholder{color:#bcc8d4}
+.clist{overflow-y:auto;max-height:230px;padding:4px 0;scrollbar-width:thin;scrollbar-color:rgba(0,192,248,.3) transparent}
+.clist::-webkit-scrollbar{width:4px}
+.clist::-webkit-scrollbar-thumb{background:rgba(0,192,248,.3);border-radius:4px}
+.copt{display:flex;align-items:center;gap:9px;padding:9px 16px;cursor:none;font-size:.84rem;font-weight:500;color:#1a1a2e;transition:background .1s}
+.copt:hover,.copt.hi{background:rgba(0,192,248,.07)}
+.copt.sel{background:rgba(0,192,248,.1);color:#0891b2;font-weight:600}
+.copt img{width:22px;height:15px;border-radius:3px;object-fit:cover;flex-shrink:0;box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.cfb{font-size:1rem;line-height:1;display:none;flex-shrink:0}
+.cnores{padding:22px 16px;text-align:center;color:#9ca3af;font-size:.8rem;font-weight:500}
+
+/*─────────────────────────────────────────
+  CHECKBOXES
+─────────────────────────────────────────*/
+.ckrow{display:flex;align-items:flex-start;gap:11px;margin-bottom:11px}
+input[type="checkbox"]{
+  appearance:none;-webkit-appearance:none;
+  width:19px;height:19px;flex-shrink:0;margin-top:1px;
+  border:2px solid #cbd5e1;border-radius:6px;
+  background:#fff;cursor:none;transition:all .18s;
+}
+input[type="checkbox"]:checked{
+  background:var(--cyan);border-color:var(--cyan);
+  background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='20 6 9 17 4 12'/%3E%3C/svg%3E");
+  background-size:11px;background-position:center;background-repeat:no-repeat;
+}
+input[type="checkbox"].err{border-color:var(--pink)}
+.cklbl{font-size:.78rem;color:#4e6072;font-weight:500;line-height:1.6}
+.cklbl a{color:var(--pink);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.cklbl a:hover{color:var(--cyan)}
+
+/*─────────────────────────────────────────
+  DIVIDER
+─────────────────────────────────────────*/
+.div{display:flex;align-items:center;gap:10px;margin:16px 0 13px}
+.div::before,.div::after{content:'';flex:1;height:1px;background:linear-gradient(90deg,transparent,rgba(0,192,248,.22),transparent)}
+.div span{font-size:.59rem;font-weight:700;letter-spacing:.12em;color:#94a3b8;text-transform:uppercase;white-space:nowrap}
+
+/*─────────────────────────────────────────
+  NEXT BUTTON
+  Always fully visible pink. Always clickable.
+  Navigates only when form is complete.
+  Shakes + highlights missing fields otherwise.
+─────────────────────────────────────────*/
+.btn-next{
+  width:100%;margin-top:22px;
+  border-radius:100px;
+  padding:15px 28px;
+  border:none;
+  font-family:'Montserrat',sans-serif;font-weight:800;font-size:.9rem;
+  letter-spacing:.07em;text-transform:uppercase;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  cursor:none;position:relative;overflow:hidden;
+  background:linear-gradient(135deg,var(--pink) 0%,#c9005a 100%);
+  color:#fff;
+  box-shadow:0 10px 30px rgba(249,36,113,.38),0 2px 8px rgba(249,36,113,.22);
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1), box-shadow .3s ease;
+}
+.btn-next::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,#ff5599,#e0005a);
+  opacity:0;transition:opacity .28s;
+}
+.btn-next:hover::before{opacity:1}
+.btn-next:hover{
+  transform:translateY(-3px);
+  box-shadow:0 20px 40px rgba(249,36,113,.48),0 4px 14px rgba(249,36,113,.28);
+}
+.btn-next:active{transform:translateY(-1px)}
+.btn-next>*{position:relative;z-index:1}
+/* Icon states — lock shown when incomplete */
+.ico-lock{display:flex;align-items:center;justify-content:center}
+.ico-arrow{display:none;align-items:center;justify-content:center}
+.btn-next.form-ready .ico-lock{display:none}
+.btn-next.form-ready .ico-arrow{display:flex}
+/* Shake on failed attempt */
+@keyframes btn-shake{
+  0%,100%{transform:translateX(0)}
+  15%{transform:translateX(-7px)}
+  30%{transform:translateX(7px)}
+  45%{transform:translateX(-5px)}
+  60%{transform:translateX(5px)}
+  75%{transform:translateX(-2px)}
+  90%{transform:translateX(2px)}
+}
+.btn-next.shake{animation:btn-shake .48s cubic-bezier(.36,.07,.19,.97)}
+
+/*─────────────────────────────────────────
+  STEP 2 BUTTONS (back + submit)
+─────────────────────────────────────────*/
+.row2{display:flex;gap:11px;margin-top:6px}
+.btn-back{
+  flex:0 0 auto;
+  width:50px;height:50px;border-radius:50%;
+  background:rgba(255,255,255,.9);border:1.5px solid #dde4ec;
+  display:flex;align-items:center;justify-content:center;
+  cursor:none;transition:all .22s;color:#4e6072;
+}
+.btn-back:hover{border-color:var(--cyan);color:var(--cyan);transform:translateY(-1px)}
+.btn-submit{
+  flex:1;
+  border-radius:100px;padding:14px 22px;
+  font-family:'Montserrat',sans-serif;font-weight:800;font-size:.88rem;
+  letter-spacing:.07em;text-transform:uppercase;
+  display:flex;align-items:center;justify-content:center;gap:9px;
+  border:none;cursor:none;position:relative;overflow:hidden;
+  transition:all .32s cubic-bezier(.34,1.56,.64,1);
+}
+.btn-submit.locked{background:#dde4ec;color:#a0aec0;pointer-events:none}
+.btn-submit.unlocked{background:var(--dark);color:#fff;box-shadow:0 10px 24px rgba(0,0,0,.18)}
+.btn-submit.unlocked::before{content:'';position:absolute;inset:0;background:linear-gradient(135deg,var(--cyan),#0ea5e9);opacity:0;transition:opacity .28s}
+.btn-submit.unlocked:hover::before{opacity:1}
+.btn-submit.unlocked:hover{color:#061626;transform:translateY(-2px);box-shadow:0 14px 28px rgba(0,192,248,.3)}
+.btn-submit span,.btn-submit svg{position:relative;z-index:1}
+
+/*─────────────────────────────────────────
+  UPLOAD ZONE
+─────────────────────────────────────────*/
+.upzone{
+  border:2px dashed #ccd6e3;border-radius:18px;
+  background:rgba(255,255,255,.7);
+  padding:28px 20px;text-align:center;
+  transition:border-color .22s,background .22s;
+  cursor:none;position:relative;overflow:hidden;
+}
+.upzone.drag{border-color:var(--cyan);background:rgba(0,192,248,.04)}
+.upzone.has-img{padding:12px;border-color:var(--cyan)}
+.upzone:hover:not(.has-img){border-color:#94b4cc}
+.up-ico{width:48px;height:48px;border-radius:50%;background:rgba(0,192,248,.09);display:flex;align-items:center;justify-content:center;margin:0 auto 11px}
+.up-title{font-size:.87rem;font-weight:700;color:#2c3a4a;margin-bottom:4px}
+.up-sub{font-size:.71rem;color:#8097ae;font-weight:500;line-height:1.5}
+.up-sub em{color:var(--cyan);font-style:normal;font-weight:700;text-decoration:underline}
+.up-prev{width:100%;max-height:220px;border-radius:13px;object-fit:cover;display:none;box-shadow:0 4px 18px rgba(0,0,0,.11)}
+.up-prev.show{display:block}
+.up-clear{
+  position:absolute;top:9px;right:9px;
+  width:26px;height:26px;border-radius:50%;
+  background:rgba(249,36,113,.85);color:#fff;border:none;
+  display:none;align-items:center;justify-content:center;
+  cursor:none;font-size:.72rem;font-weight:700;
+  transition:background .16s;z-index:5;
+}
+.up-clear.show{display:flex}
+.up-clear:hover{background:var(--pink)}
+.up-rep{margin-top:9px;font-size:.71rem;color:var(--cyan);font-weight:600;text-decoration:underline;cursor:none;display:none}
+.up-rep.show{display:block}
+
+/*─────────────────────────────────────────
+  SUCCESS (STEP 3) — Modern luxury cinematic
+─────────────────────────────────────────*/
+.suc{
+  text-align:center;
+  padding:10px 0 8px;
+  position:relative;
+  overflow:hidden;
+}
+
+/* Full-panel dark overlay that fades in first */
+.suc-overlay{
+  position:absolute;inset:0;
+  background:linear-gradient(160deg,rgba(10,14,22,.97) 0%,rgba(18,24,38,.97) 100%);
+  border-radius:inherit;
+  z-index:1;
+  opacity:0;
+  pointer-events:none;
+}
+
+/* Canvas for particle light rays */
+#suc-canvas{
+  position:absolute;inset:0;
+  pointer-events:none;z-index:2;
+}
+
+/* All content sits above overlay */
+.suc>*:not(.suc-overlay):not(#suc-canvas){position:relative;z-index:3}
+
+/* Icon ring */
+.sring{
+  position:relative;width:116px;height:116px;
+  margin:0 auto 24px;
+}
+.sring svg{position:absolute;inset:0;overflow:visible}
+
+/* Central disc — dark glass */
+.sdisc{
+  position:absolute;inset:17px;
+  border-radius:50%;
+  background:linear-gradient(145deg,#141a28 0%,#0d1117 100%);
+  display:flex;align-items:center;justify-content:center;
+  box-shadow:0 8px 32px rgba(0,0,0,.5),inset 0 1px 0 rgba(255,255,255,.06);
+}
+
+/* Thin horizontal rule that expands after arc */
+.sline{
+  width:0;height:1px;
+  background:linear-gradient(90deg,transparent,rgba(0,192,248,.4),rgba(249,36,113,.3),transparent);
+  margin:0 auto 20px;
+  border-radius:1px;
+  position:relative;z-index:3;
+}
+
+/* Status badge */
+.sbadge{
+  display:inline-flex;align-items:center;gap:7px;
+  padding:6px 16px;border-radius:100px;
+  background:rgba(0,192,248,.08);
+  border:1px solid rgba(0,192,248,.2);
+  font-size:.61rem;font-weight:700;letter-spacing:.11em;text-transform:uppercase;
+  color:rgba(0,192,248,.85);margin-bottom:18px;
+  opacity:0;
+}
+.sdot{
+  width:6px;height:6px;border-radius:50%;
+  background:var(--cyan);
+  box-shadow:0 0 8px rgba(0,192,248,.8);
+  animation:pdot 2.2s ease-in-out infinite;
+}
+@keyframes pdot{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.25;transform:scale(.5)}}
+
+/* Title — white on dark */
+.stitle{
+  font-size:1.7rem;font-weight:900;
+  color:#fff;
+  letter-spacing:-.03em;line-height:1.15;margin-bottom:10px;
+  opacity:0;
+}
+@media(max-width:400px){.stitle{font-size:1.4rem}}
+
+/* Sub */
+.ssub{
+  font-size:.79rem;color:rgba(255,255,255,.45);font-weight:500;
+  line-height:1.75;margin-bottom:28px;opacity:0;
+}
+.ssub strong{color:rgba(255,255,255,.75);font-weight:600}
+
+/* Book button — pink, prominent */
+.btn-book{
+  display:inline-flex;align-items:center;justify-content:center;gap:9px;
+  width:100%;border-radius:100px;padding:15px 28px;
+  background:linear-gradient(135deg,var(--pink) 0%,#c9005a 100%);
+  color:#fff;border:none;
+  font-family:'Montserrat',sans-serif;font-weight:800;font-size:.9rem;
+  letter-spacing:.07em;text-transform:uppercase;
+  cursor:none;text-decoration:none;
+  box-shadow:0 10px 30px rgba(249,36,113,.4),0 2px 8px rgba(249,36,113,.2);
+  transition:transform .3s cubic-bezier(.34,1.56,.64,1),box-shadow .3s ease;
+  position:relative;overflow:hidden;
+  opacity:0;
+}
+.btn-book::before{
+  content:'';position:absolute;inset:0;
+  background:linear-gradient(135deg,#ff5599,var(--pink));
+  opacity:0;transition:opacity .28s;
+}
+.btn-book:hover::before{opacity:1}
+.btn-book:hover{transform:translateY(-3px);box-shadow:0 20px 42px rgba(249,36,113,.5)}
+.btn-book span,.btn-book svg{position:relative;z-index:1}
+
+/*─────────────────────────────────────────
+  TOAST
+─────────────────────────────────────────*/
+#toast{
+  position:fixed;bottom:22px;left:50%;
+  transform:translateX(-50%) translateY(10px);
+  background:#1e2535;color:#fff;
+  padding:10px 20px;border-radius:100px;
+  font-family:'Montserrat',sans-serif;font-size:.78rem;font-weight:600;
+  box-shadow:0 10px 28px rgba(0,0,0,.18);
+  z-index:99999;opacity:0;pointer-events:none;white-space:nowrap;
+  border:1px solid rgba(249,36,113,.28);
+  transition:opacity .22s,transform .22s;
+}
+#toast.on{opacity:1;transform:translateX(-50%) translateY(0)}
+</style>
+</head>
+<body>
+
+<!-- Cursor -->
+<div id="ca"></div>
+<div id="cr"></div>
+<div id="cd"></div>
+
+<!-- BG -->
+<canvas id="gc"></canvas>
+<div class="blobs"></div>
+
+<!-- Country portal (lives at body level, never clipped) -->
+<div id="c-portal" role="listbox" aria-label="Countries">
+  <div class="csw">
+    <svg class="csico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+    <input type="text" class="csi" id="csi" placeholder="Search country…" autocomplete="off" spellcheck="false"/>
+  </div>
+  <div class="clist" id="clist"></div>
+</div>
+
+<!-- Toast -->
+<div id="toast"></div>
+
+<!-- Page -->
+<div class="pw">
+<div class="card" id="card">
+
+  <!-- Logo -->
+  <div class="logo-row">
+    <div class="logo-badge">
+      <svg viewBox="0 0 32 32" width="24" height="24" fill="none">
+        <path d="M6 8L16 4L26 8V16C26 21.5 21.8 26.7 16 28C10.2 26.7 6 21.5 6 16V8Z" fill="#00C0F8" fill-opacity=".18" stroke="#00C0F8" stroke-width="1.6" stroke-linejoin="round"/>
+        <path d="M11.5 16L14.5 19L21 13" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </div>
+    <span class="logo-txt">BEAST<em>GAMES</em></span>
+  </div>
+  <p class="tagline">Enter the arena &mdash; <b>Elite registration open</b></p>
+
+  <!-- Step bar -->
+  <div class="steps">
+    <div class="si active" id="si1"><div class="sc" id="sc1">1</div><span class="sl">Details</span></div>
+    <div class="si"        id="si2"><div class="sc" id="sc2">2</div><span class="sl">Passport</span></div>
+    <div class="si"        id="si3">
+      <div class="sc" id="sc3">
+        <svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <span class="sl">Done</span>
+    </div>
+  </div>
+
+  <!-- ══════ PANEL 1 ══════ -->
+  <div class="panel active" id="p1">
+
+    <div class="grid2">
+      <!-- Full Name -->
+      <div class="fg">
+        <label class="fl" for="fn">Full Name <span style="color:var(--pink)">*</span></label>
+        <div class="fw">
+          <svg class="fi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <input type="text" id="fn" class="fi" placeholder="Alexander Beast" autocomplete="name"/>
+          <svg class="fi-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <p class="fe" id="e-fn">Full name is required</p>
+      </div>
+      <!-- Username -->
+      <div class="fg">
+        <label class="fl" for="un">Username <span style="color:var(--pink)">*</span></label>
+        <div class="fw">
+          <svg class="fi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M20 21a8 8 0 1 0-16 0"/></svg>
+          <input type="text" id="un" class="fi" placeholder="beastmaster99" autocomplete="username"/>
+          <svg class="fi-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+        <p class="fe" id="e-un">Username is required</p>
+      </div>
+    </div>
+
+    <!-- Country -->
+    <div class="fg">
+      <label class="fl" for="ctrig">Country <span style="color:var(--pink)">*</span></label>
+      <select id="country-hidden" name="country" aria-hidden="true"></select>
+      <!-- Trigger button — dropdown portalled to body -->
+      <div class="ctrig" id="ctrig" tabindex="0" role="combobox"
+           aria-haspopup="listbox" aria-expanded="false"
+           aria-controls="c-portal" aria-label="Select country">
+        <svg class="ctrig-globe" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/>
+          <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+        </svg>
+        <div class="ctrig-inner">
+          <img id="cflag" class="ctrig-flag" src="" alt=""/>
+          <span id="cval" class="ctrig-val">Select your country</span>
+        </div>
+        <div class="ctrig-right">
+          <svg class="ctrig-chev" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="6 9 12 15 18 9"/></svg>
+          <svg class="ctrig-vtick" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+        </div>
+      </div>
+      <p class="fe" id="e-ct">Please select a country</p>
+    </div>
+
+    <!-- Email -->
+    <div class="fg">
+      <label class="fl" for="em">Email Address <span style="color:var(--pink)">*</span></label>
+      <div class="fw">
+        <svg class="fi-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+        <input type="email" id="em" class="fi" placeholder="beast@example.com" autocomplete="email"/>
+        <svg class="fi-tick" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
+      </div>
+      <p class="fe" id="e-em">Enter a valid email address</p>
+    </div>
+
+    <div class="div"><span>Confirmations</span></div>
+
+    <div class="ckrow">
+      <input type="checkbox" id="ck1"/>
+      <label for="ck1" class="cklbl">
+        I accept the <a href="privacy-policy.html" target="_blank">Privacy Policy</a>
+        <span style="color:var(--pink);font-weight:700"> *</span>
+      </label>
+    </div>
+    <div class="ckrow" style="margin-bottom:4px">
+      <input type="checkbox" id="ck2"/>
+      <label for="ck2" class="cklbl">
+        I confirm I hold a valid international passport
+        <span style="color:var(--pink);font-weight:700"> *</span>
+      </label>
+    </div>
+
+    <!-- NEXT — always visible, always pink, validates on click -->
+    <button class="btn-next" id="btnNext" type="button">
+      <span class="ico-lock">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+      </span>
+      <span class="ico-arrow">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/></svg>
+      </span>
+      <span id="btnNextLbl">Next Step</span>
+    </button>
+
+  </div><!-- /p1 -->
+
+  <!-- ══════ PANEL 2 ══════ -->
+  <div class="panel" id="p2">
+    <p style="font-size:.78rem;color:#5a7087;font-weight:500;line-height:1.65;margin-bottom:18px">
+      Upload a clear photo of your <strong style="color:var(--dark)">international passport</strong> —
+      the data page showing your photo, full name and passport number.
+    </p>
+
+    <div class="fg">
+      <label class="fl">Passport Photo <span style="color:var(--pink)">*</span></label>
+      <div class="upzone" id="upzone">
+        <button type="button" class="up-clear" id="upclear" aria-label="Remove">✕</button>
+        <div id="upholder">
+          <div class="up-ico">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00C0F8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+          </div>
+          <p class="up-title">Upload Passport Photo</p>
+          <p class="up-sub">Drag &amp; drop or <em id="upclick">click to browse</em><br>JPG · PNG · PDF — max 8 MB</p>
+        </div>
+        <img id="upprev" class="up-prev" src="" alt="Passport preview"/>
+        <p id="upreplace" class="up-rep">Click to replace photo</p>
+      </div>
+      <p class="fe" id="e-up">Please upload your passport photo</p>
+      <input type="file" id="upfile" accept="image/*,application/pdf" style="display:none"/>
+    </div>
+
+    <div class="row2">
+      <button class="btn-back" id="btnBack" type="button" aria-label="Go back">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/></svg>
+      </button>
+      <button class="btn-submit locked" id="btnSubmit" type="button" disabled>
+        <span>Submit Registration</span>
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13"/><path d="M22 2L15 22 11 13 2 9z"/></svg>
+      </button>
+    </div>
+  </div><!-- /p2 -->
+
+  <!-- ══════ PANEL 3 ══════ -->
+  <div class="panel" id="p3">
+    <div class="suc" id="suc">
+
+      <!-- Canvas for particle lines -->
+      <canvas id="suc-canvas"></canvas>
+      <!-- Ambient glow -->
+      <div class="suc-glow" id="sucGlow"></div>
+
+      <!-- Icon ring -->
+      <div class="sring" id="sring" style="position:relative;z-index:1">
+        <svg width="110" height="110" viewBox="0 0 110 110" fill="none">
+          <circle cx="55" cy="55" r="47" stroke="rgba(0,0,0,0.07)" stroke-width="3"/>
+          <circle id="sarc" cx="55" cy="55" r="47"
+            stroke="url(#sg2)" stroke-width="3"
+            stroke-linecap="round"
+            stroke-dasharray="295.3" stroke-dashoffset="295.3"
+            transform="rotate(-90 55 55)"/>
+          <defs>
+            <linearGradient id="sg2" x1="0%" y1="0%" x2="100%" y2="0%">
+              <stop offset="0%"   stop-color="#00C0F8"/>
+              <stop offset="100%" stop-color="#F92471"/>
+            </linearGradient>
+          </defs>
+        </svg>
+        <div class="sdisc" id="sdisc">
+          <svg width="38" height="38" viewBox="0 0 38 38" fill="none">
+            <path id="sck"
+              d="M9 19.5L16 26.5L29 12.5"
+              stroke="url(#sckG)" stroke-width="3"
+              stroke-linecap="round" stroke-linejoin="round"
+              stroke-dasharray="34" stroke-dashoffset="34"/>
+            <defs>
+              <linearGradient id="sckG" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%"   stop-color="#00C0F8"/>
+                <stop offset="100%" stop-color="#F92471"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+      </div>
+
+      <!-- Animated rule -->
+      <div class="sline" id="sline" style="position:relative;z-index:1"></div>
+
+      <!-- Badge -->
+      <div class="sbadge" id="sbadge" style="position:relative;z-index:1">
+        <span class="sdot"></span>
+        <span>Registration Confirmed</span>
+      </div>
+
+      <!-- Title -->
+      <h2 class="stitle" id="stitle" style="position:relative;z-index:1">
+        Welcome to<br>the Elite Arena
+      </h2>
+
+      <!-- Sub -->
+      <p class="ssub" id="ssub" style="position:relative;z-index:1">
+        Your application has been received.<br>
+        We'll contact <strong id="semail"></strong> within 48 hours.
+      </p>
+
+      <!-- Divider -->
+      <div class="sbdiv" id="sbdiv" style="position:relative;z-index:1"></div>
+
+      <!-- Book button -->
+      <a href="book-slot.html" class="btn-book" id="btnBook" style="position:relative;z-index:1">
+        <span>Book a Slot Now</span>
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+          <line x1="5" y1="12" x2="19" y2="12"/><polyline points="12 5 19 12 12 19"/>
+        </svg>
+      </a>
+
+    </div>
+  </div><!-- /p3 -->
+
+</div><!-- /card -->
+</div><!-- /pw -->
+
+<script>
+(function(){
+'use strict';
+
+/* ═══════════════════════════════════════
+   1. CANVAS GRID
+═══════════════════════════════════════ */
+var gc=document.getElementById('gc'),ctx=gc.getContext('2d');
+var CELL=48,NEAR=10,FADE=700;
+var GW=0,GH=0,gmx=-9999,gmy=-9999;
+var glit=new Map(),gdirty=true;
+
+function grsz(){GW=gc.width=innerWidth;GH=gc.height=innerHeight;gdirty=true}
+window.addEventListener('resize',grsz);grsz();
+
+function drawG(){
+  ctx.clearRect(0,0,GW,GH);
+  var now=performance.now(),anim=false;
+  function hline(y){
+    var ts=glit.get('h:'+y),age=ts!==undefined?now-ts:Infinity;
+    ctx.lineWidth=1;
+    if(age<FADE){
+      var t=1-age/FADE,hw=CELL*1.5,x0=Math.max(0,gmx-hw),x1=Math.min(GW,gmx+hw);
+      ctx.strokeStyle='rgba(0,0,0,.038)';ctx.beginPath();
+      if(x0>0){ctx.moveTo(0,y);ctx.lineTo(x0,y)}
+      if(x1<GW){ctx.moveTo(x1,y);ctx.lineTo(GW,y)}
+      ctx.stroke();
+      var g=ctx.createLinearGradient(x0,0,x1,0);
+      var a=(0.88*t).toFixed(3),b=(0.6*t).toFixed(3);
+      g.addColorStop(0,'rgba(0,192,248,0)');g.addColorStop(.3,'rgba(0,192,248,'+b+')');
+      g.addColorStop(.5,'rgba(0,192,248,'+a+')');g.addColorStop(.7,'rgba(0,192,248,'+b+')');
+      g.addColorStop(1,'rgba(0,192,248,0)');
+      ctx.beginPath();ctx.strokeStyle=g;ctx.lineWidth=1+t*1.3;ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();
+      anim=true;
+    }else{ctx.strokeStyle='rgba(0,0,0,.038)';ctx.beginPath();ctx.moveTo(0,y);ctx.lineTo(GW,y);ctx.stroke()}
+  }
+  function vline(x){
+    var ts=glit.get('v:'+x),age=ts!==undefined?now-ts:Infinity;
+    ctx.lineWidth=1;
+    if(age<FADE){
+      var t=1-age/FADE,hw=CELL*1.5,y0=Math.max(0,gmy-hw),y1=Math.min(GH,gmy+hw);
+      ctx.strokeStyle='rgba(0,0,0,.038)';ctx.beginPath();
+      if(y0>0){ctx.moveTo(x,0);ctx.lineTo(x,y0)}
+      if(y1<GH){ctx.moveTo(x,y1);ctx.lineTo(x,GH)}
+      ctx.stroke();
+      var g=ctx.createLinearGradient(0,y0,0,y1);
+      var a=(0.88*t).toFixed(3),b=(0.6*t).toFixed(3);
+      g.addColorStop(0,'rgba(0,192,248,0)');g.addColorStop(.3,'rgba(0,192,248,'+b+')');
+      g.addColorStop(.5,'rgba(0,192,248,'+a+')');g.addColorStop(.7,'rgba(0,192,248,'+b+')');
+      g.addColorStop(1,'rgba(0,192,248,0)');
+      ctx.beginPath();ctx.strokeStyle=g;ctx.lineWidth=1+t*1.3;ctx.moveTo(x,y0);ctx.lineTo(x,y1);ctx.stroke();
+      anim=true;
+    }else{ctx.lineWidth=1;ctx.strokeStyle='rgba(0,0,0,.038)';ctx.beginPath();ctx.moveTo(x,0);ctx.lineTo(x,GH);ctx.stroke()}
+  }
+  for(var y=0;y<=GH+CELL;y+=CELL)hline(y);
+  for(var x=0;x<=GW+CELL;x+=CELL)vline(x);
+  ctx.fillStyle='rgba(0,0,0,.05)';
+  for(var xi=0;xi<=GW;xi+=CELL)for(var yi=0;yi<=GH;yi+=CELL){ctx.beginPath();ctx.arc(xi,yi,1.3,0,Math.PI*2);ctx.fill()}
+  gdirty=anim;
+}
+document.addEventListener('mousemove',function(e){
+  gmx=e.clientX;gmy=e.clientY;
+  var now=performance.now();
+  var sy=Math.round(gmy/CELL)*CELL;if(Math.abs(gmy-sy)<NEAR)glit.set('h:'+sy,now);
+  var sx=Math.round(gmx/CELL)*CELL;if(Math.abs(gmx-sx)<NEAR)glit.set('v:'+sx,now);
+  gdirty=true;
+});
+document.addEventListener('mouseleave',function(){gmx=-9999;gmy=-9999});
+(function loop(){if(gdirty){gdirty=false;drawG()}requestAnimationFrame(loop)})();
+
+
+/* ═══════════════════════════════════════
+   2. CURSOR
+═══════════════════════════════════════ */
+var cd=document.getElementById('cd'),cr=document.getElementById('cr'),ca=document.getElementById('ca');
+var px=innerWidth/2,py=innerHeight/2,rx=px,ry=py,ax=px,ay=py;
+var mx2=px,my2=py;
+
+var spks=[];
+for(var i=0;i<10;i++){var s=document.createElement('div');s.className='spk';document.body.appendChild(s);spks.push(s)}
+var si=0,lsp=0;
+
+gsap.ticker.add(function(){
+  px+=(mx2-px)*.6;py+=(my2-py)*.6;
+  rx+=(mx2-rx)*.18;ry+=(my2-ry)*.18;
+  ax+=(mx2-ax)*.09;ay+=(my2-ay)*.09;
+  gsap.set(cd,{x:px,y:py});
+  gsap.set(cr,{x:rx,y:ry});
+  gsap.set(ca,{x:ax-40,y:ay-40});
+});
+
+document.addEventListener('mousemove',function(e){
+  mx2=e.clientX;my2=e.clientY;
+  var now=Date.now();
+  if(now-lsp>50){
+    lsp=now;
+    var sp=spks[si%spks.length];si++;
+    sp.style.background=Math.random()>.5?'#00C0F8':'#F92471';
+    var a=Math.random()*Math.PI*2,d=8+Math.random()*14;
+    gsap.killTweensOf(sp);
+    gsap.set(sp,{x:e.clientX,y:e.clientY,opacity:.6,scale:1});
+    gsap.to(sp,{x:e.clientX+Math.cos(a)*d,y:e.clientY+Math.sin(a)*d,opacity:0,scale:0,duration:.36+Math.random()*.2,ease:'power2.out'});
+  }
+});
+
+function bh(root){
+  root.querySelectorAll('a,button,input,label,.ctrig,.copt,[tabindex]').forEach(function(el){
+    el.addEventListener('mouseenter',function(){document.body.classList.add('chv')});
+    el.addEventListener('mouseleave',function(){document.body.classList.remove('chv')});
+  });
+}
+bh(document);
+
+document.addEventListener('mousedown',function(){
+  document.body.classList.add('cck');
+  for(var j=0;j<5;j++){
+    var sp=spks[si%spks.length];si++;
+    sp.style.background=Math.random()>.5?'#00C0F8':'#F92471';
+    var a=Math.random()*Math.PI*2,d=14+Math.random()*20;
+    gsap.killTweensOf(sp);
+    gsap.set(sp,{x:mx2,y:my2,opacity:.9,scale:1});
+    gsap.to(sp,{x:mx2+Math.cos(a)*d,y:my2+Math.sin(a)*d,opacity:0,scale:0,duration:.44,ease:'power3.out'});
+  }
+});
+document.addEventListener('mouseup',function(){document.body.classList.remove('cck')});
+
+
+/* ═══════════════════════════════════════
+   3. COUNTRY DATA
+═══════════════════════════════════════ */
+var COUNTRIES=[
+  {n:"Afghanistan",c:"af"},{n:"Albania",c:"al"},{n:"Algeria",c:"dz"},
+  {n:"Andorra",c:"ad"},{n:"Angola",c:"ao"},{n:"Argentina",c:"ar"},
+  {n:"Armenia",c:"am"},{n:"Australia",c:"au"},{n:"Austria",c:"at"},
+  {n:"Azerbaijan",c:"az"},{n:"Bahamas",c:"bs"},{n:"Bahrain",c:"bh"},
+  {n:"Bangladesh",c:"bd"},{n:"Belarus",c:"by"},{n:"Belgium",c:"be"},
+  {n:"Belize",c:"bz"},{n:"Benin",c:"bj"},{n:"Bhutan",c:"bt"},
+  {n:"Bolivia",c:"bo"},{n:"Bosnia and Herzegovina",c:"ba"},
+  {n:"Botswana",c:"bw"},{n:"Brazil",c:"br"},{n:"Brunei",c:"bn"},
+  {n:"Bulgaria",c:"bg"},{n:"Burkina Faso",c:"bf"},{n:"Burundi",c:"bi"},
+  {n:"Cabo Verde",c:"cv"},{n:"Cambodia",c:"kh"},{n:"Cameroon",c:"cm"},
+  {n:"Canada",c:"ca"},{n:"Central African Republic",c:"cf"},
+  {n:"Chad",c:"td"},{n:"Chile",c:"cl"},{n:"China",c:"cn"},
+  {n:"Colombia",c:"co"},{n:"Comoros",c:"km"},{n:"Congo",c:"cg"},
+  {n:"Costa Rica",c:"cr"},{n:"Croatia",c:"hr"},{n:"Cuba",c:"cu"},
+  {n:"Cyprus",c:"cy"},{n:"Czech Republic",c:"cz"},{n:"Denmark",c:"dk"},
+  {n:"Djibouti",c:"dj"},{n:"Dominican Republic",c:"do"},
+  {n:"Ecuador",c:"ec"},{n:"Egypt",c:"eg"},{n:"El Salvador",c:"sv"},
+  {n:"Equatorial Guinea",c:"gq"},{n:"Eritrea",c:"er"},
+  {n:"Estonia",c:"ee"},{n:"Eswatini",c:"sz"},{n:"Ethiopia",c:"et"},
+  {n:"Fiji",c:"fj"},{n:"Finland",c:"fi"},{n:"France",c:"fr"},
+  {n:"Gabon",c:"ga"},{n:"Gambia",c:"gm"},{n:"Georgia",c:"ge"},
+  {n:"Germany",c:"de"},{n:"Ghana",c:"gh"},{n:"Greece",c:"gr"},
+  {n:"Guatemala",c:"gt"},{n:"Guinea",c:"gn"},{n:"Guyana",c:"gy"},
+  {n:"Haiti",c:"ht"},{n:"Honduras",c:"hn"},{n:"Hungary",c:"hu"},
+  {n:"Iceland",c:"is"},{n:"India",c:"in"},{n:"Indonesia",c:"id"},
+  {n:"Iran",c:"ir"},{n:"Iraq",c:"iq"},{n:"Ireland",c:"ie"},
+  {n:"Israel",c:"il"},{n:"Italy",c:"it"},{n:"Jamaica",c:"jm"},
+  {n:"Japan",c:"jp"},{n:"Jordan",c:"jo"},{n:"Kazakhstan",c:"kz"},
+  {n:"Kenya",c:"ke"},{n:"Kuwait",c:"kw"},{n:"Kyrgyzstan",c:"kg"},
+  {n:"Laos",c:"la"},{n:"Latvia",c:"lv"},{n:"Lebanon",c:"lb"},
+  {n:"Libya",c:"ly"},{n:"Lithuania",c:"lt"},{n:"Luxembourg",c:"lu"},
+  {n:"Madagascar",c:"mg"},{n:"Malaysia",c:"my"},{n:"Maldives",c:"mv"},
+  {n:"Mali",c:"ml"},{n:"Malta",c:"mt"},{n:"Mexico",c:"mx"},
+  {n:"Moldova",c:"md"},{n:"Monaco",c:"mc"},{n:"Mongolia",c:"mn"},
+  {n:"Morocco",c:"ma"},{n:"Mozambique",c:"mz"},{n:"Myanmar",c:"mm"},
+  {n:"Namibia",c:"na"},{n:"Nepal",c:"np"},{n:"Netherlands",c:"nl"},
+  {n:"New Zealand",c:"nz"},{n:"Nigeria",c:"ng"},{n:"North Korea",c:"kp"},
+  {n:"Norway",c:"no"},{n:"Oman",c:"om"},{n:"Pakistan",c:"pk"},
+  {n:"Panama",c:"pa"},{n:"Paraguay",c:"py"},{n:"Peru",c:"pe"},
+  {n:"Philippines",c:"ph"},{n:"Poland",c:"pl"},{n:"Portugal",c:"pt"},
+  {n:"Qatar",c:"qa"},{n:"Romania",c:"ro"},{n:"Russia",c:"ru"},
+  {n:"Rwanda",c:"rw"},{n:"Saudi Arabia",c:"sa"},{n:"Senegal",c:"sn"},
+  {n:"Serbia",c:"rs"},{n:"Singapore",c:"sg"},{n:"Slovakia",c:"sk"},
+  {n:"Slovenia",c:"si"},{n:"South Africa",c:"za"},{n:"South Korea",c:"kr"},
+  {n:"Spain",c:"es"},{n:"Sri Lanka",c:"lk"},{n:"Sweden",c:"se"},
+  {n:"Switzerland",c:"ch"},{n:"Taiwan",c:"tw"},{n:"Thailand",c:"th"},
+  {n:"Tunisia",c:"tn"},{n:"Turkey",c:"tr"},{n:"Uganda",c:"ug"},
+  {n:"Ukraine",c:"ua"},{n:"United Arab Emirates",c:"ae"},
+  {n:"United Kingdom",c:"gb"},{n:"United States",c:"us"},
+  {n:"Uruguay",c:"uy"},{n:"Venezuela",c:"ve"},{n:"Vietnam",c:"vn"},
+  {n:"Zambia",c:"zm"},{n:"Zimbabwe",c:"zw"}
+].sort(function(a,b){return a.n.localeCompare(b.n)});
+
+var flagUrl=function(c){return 'https://flagcdn.com/w40/'+c+'.png'};
+
+// Populate hidden select
+var hsel=document.getElementById('country-hidden');
+COUNTRIES.forEach(function(c){var o=document.createElement('option');o.value=c.c;o.textContent=c.n;hsel.appendChild(o)});
+
+
+/* ═══════════════════════════════════════
+   4. COUNTRY DROPDOWN (portalled)
+   The panel is appended to <body> and
+   positioned with getBoundingClientRect
+   so it always floats above everything.
+═══════════════════════════════════════ */
+var ctrig=document.getElementById('ctrig');
+var portal=document.getElementById('c-portal');
+var csiEl=document.getElementById('csi');
+var clistEl=document.getElementById('clist');
+var cflagEl=document.getElementById('cflag');
+var cvalEl=document.getElementById('cval');
+
+var selCode='',hiIdx=-1,filtered=COUNTRIES.slice();
+var dropOpen=false;
+
+function positionPortal(){
+  var r=ctrig.getBoundingClientRect();
+  var pw=portal.offsetWidth||ctrig.offsetWidth;
+  var ph=portal.offsetHeight||270;
+  var top=r.bottom+8;
+  // flip up if not enough room below
+  if(top+ph>innerHeight-10) top=r.top-ph-8;
+  var left=r.left;
+  // clamp right edge
+  if(left+pw>innerWidth-8) left=innerWidth-pw-8;
+  portal.style.cssText='position:fixed;left:'+left+'px;top:'+top+'px;width:'+r.width+'px;z-index:99999;display:flex;flex-direction:column;overflow:hidden';
+}
+
+function renderCList(list){
+  filtered=list;hiIdx=-1;
+  if(!list.length){clistEl.innerHTML='<div class="cnores">No countries found</div>';return}
+  clistEl.innerHTML=list.map(function(c,i){
+    return '<div class="copt'+(c.c===selCode?' sel':'')+'" data-c="'+c.c+'" data-i="'+i+'" role="option" aria-selected="'+(c.c===selCode)+'">'
+      +'<img src="'+flagUrl(c.c)+'" alt="'+c.n+' flag" loading="lazy" onerror="this.style.display=\'none\';this.nextSibling.style.display=\'inline-block\'">'
+      +'<span class="cfb">🏳️</span>'
+      +'<span>'+c.n+'</span>'
+      +'</div>';
+  }).join('');
+  clistEl.querySelectorAll('.copt').forEach(function(el){
+    el.addEventListener('click',function(){pickC(el.dataset.c)});
+  });
+  bh(clistEl);
+}
+
+function pickC(code){
+  var c=COUNTRIES.find(function(x){return x.c===code});
+  if(!c) return;
+  selCode=code;hsel.value=code;
+  cvalEl.textContent=c.n;
+  cflagEl.src=flagUrl(code);cflagEl.style.display='block';
+  ctrig.classList.add('filled','valid');
+  ctrig.classList.remove('err');
+  document.getElementById('e-ct').classList.remove('on');
+  closeDrop();
+  renderCList(filtered);
+  checkForm();
+}
+
+function openDrop(){
+  if(dropOpen) return;
+  dropOpen=true;
+  portal.classList.add('open');
+  ctrig.classList.add('open');
+  ctrig.setAttribute('aria-expanded','true');
+  positionPortal();
+  gsap.fromTo(portal,{opacity:0,y:-8,scaleY:.94},{opacity:1,y:0,scaleY:1,duration:.2,ease:'power2.out',transformOrigin:'top center'});
+  csiEl.value='';
+  renderCList(COUNTRIES);
+  setTimeout(function(){csiEl.focus()},50);
+}
+
+function closeDrop(){
+  if(!dropOpen) return;
+  dropOpen=false;
+  gsap.to(portal,{opacity:0,y:-5,scaleY:.96,duration:.14,ease:'power2.in',transformOrigin:'top center',
+    onComplete:function(){
+      portal.classList.remove('open');
+      ctrig.classList.remove('open');
+      ctrig.setAttribute('aria-expanded','false');
+      portal.style.cssText='position:fixed;display:none';
+      gsap.set(portal,{clearProps:'all'});
+    }
+  });
+}
+
+ctrig.addEventListener('click',function(){dropOpen?closeDrop():openDrop()});
+ctrig.addEventListener('keydown',function(e){
+  if(e.key==='Enter'||e.key===' '){e.preventDefault();dropOpen?closeDrop():openDrop()}
+  if(e.key==='Escape')closeDrop();
+  if(e.key==='ArrowDown'){e.preventDefault();openDrop()}
+});
+
+csiEl.addEventListener('input',function(){
+  var q=csiEl.value.toLowerCase().trim();
+  renderCList(q?COUNTRIES.filter(function(c){return c.n.toLowerCase().includes(q)}):COUNTRIES);
+});
+csiEl.addEventListener('keydown',function(e){
+  if(e.key==='ArrowDown'&&hiIdx<filtered.length-1){hiIdx++;uHi()}
+  else if(e.key==='ArrowUp'&&hiIdx>0){hiIdx--;uHi()}
+  else if(e.key==='Enter'&&hiIdx>=0){e.preventDefault();pickC(filtered[hiIdx].c)}
+  else if(e.key==='Escape')closeDrop();
+});
+function uHi(){
+  clistEl.querySelectorAll('.copt').forEach(function(el,i){el.classList.toggle('hi',i===hiIdx)});
+  var h=clistEl.querySelector('.hi');if(h)h.scrollIntoView({block:'nearest'});
+}
+
+// Reposition on scroll / resize while open
+window.addEventListener('scroll',function(){if(dropOpen)positionPortal()},true);
+window.addEventListener('resize',function(){if(dropOpen)positionPortal()});
+
+// Close on outside click
+document.addEventListener('mousedown',function(e){
+  if(dropOpen&&!ctrig.contains(e.target)&&!portal.contains(e.target))closeDrop();
+});
+
+renderCList(COUNTRIES);
+
+
+/* ═══════════════════════════════════════
+   5. LIVE FORM VALIDATION & NEXT UNLOCK
+═══════════════════════════════════════ */
+var fnEl=document.getElementById('fn');
+var unEl=document.getElementById('un');
+var emEl=document.getElementById('em');
+var ck1El=document.getElementById('ck1');
+var ck2El=document.getElementById('ck2');
+var btnNext=document.getElementById('btnNext');
+var btnNextLbl=document.getElementById('btnNextLbl');
+
+function emailOk(v){return /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v)}
+
+function setInputState(el,valid){
+  el.classList.toggle('valid',valid);
+  el.classList.remove('err');
+}
+
+// Live validation — update green ticks as user types
+function checkForm(){
+  var fnOk=fnEl.value.trim().length>0;
+  var unOk=unEl.value.trim().length>0;
+  var emOk=emailOk(emEl.value.trim());
+  var ctOk=selCode!=='';
+  var c1Ok=ck1El.checked;
+  var c2Ok=ck2El.checked;
+  var all=fnOk&&unOk&&emOk&&ctOk&&c1Ok&&c2Ok;
+
+  setInputState(fnEl,fnOk);
+  setInputState(unEl,unOk);
+  setInputState(emEl,emOk);
+  if(ctOk){ctrig.classList.add('valid');ctrig.classList.remove('err')}
+  else ctrig.classList.remove('valid');
+
+  // Show arrow icon when ready, lock icon when not
+  btnNext.classList.toggle('form-ready',all);
+  btnNextLbl.textContent='Next Step';
+}
+
+[fnEl,unEl,emEl].forEach(function(el){el.addEventListener('input',checkForm)});
+[ck1El,ck2El].forEach(function(el){el.addEventListener('change',checkForm)});
+
+
+/* ═══════════════════════════════════════
+   6. TOAST
+═══════════════════════════════════════ */
+var toast=document.getElementById('toast');
+var toastT;
+function showToast(msg){
+  clearTimeout(toastT);
+  toast.textContent=msg;toast.classList.add('on');
+  toastT=setTimeout(function(){toast.classList.remove('on')},2800);
+}
+
+
+/* ═══════════════════════════════════════
+   7. STEP MANAGEMENT
+═══════════════════════════════════════ */
+var curStep=1;
+
+function goTo(n,dir){
+  var from=document.getElementById('p'+curStep);
+  var to=document.getElementById('p'+n);
+  var outX=dir==='fwd'?-45:45;
+  var inX=dir==='fwd'?45:-45;
+
+  // Update step indicators
+  [1,2,3].forEach(function(i){
+    var it=document.getElementById('si'+i);
+    var sc=document.getElementById('sc'+i);
+    it.classList.remove('active','done');
+    if(i<n){
+      it.classList.add('done');
+      sc.innerHTML='<svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>';
+    } else if(i===n){
+      it.classList.add('active');
+      if(i<3)sc.textContent=i;
+    }
+  });
+
+  gsap.to(from,{x:outX,opacity:0,duration:.24,ease:'power2.in',onComplete:function(){
+    from.classList.remove('active');
+    gsap.set(from,{clearProps:'all'});
+    to.classList.add('active');
+    gsap.fromTo(to,{x:inX,opacity:0},{x:0,opacity:1,duration:.3,ease:'power2.out'});
+    curStep=n;
+    document.getElementById('card').scrollIntoView({behavior:'smooth',block:'nearest'});
+  }});
+}
+
+
+/* ═══════════════════════════════════════
+   8. NEXT BUTTON — validates on click, shakes if incomplete
+═══════════════════════════════════════ */
+btnNext.addEventListener('click',function(){
+  var fnOk=fnEl.value.trim().length>0;
+  var unOk=unEl.value.trim().length>0;
+  var emOk=emailOk(emEl.value.trim());
+  var ctOk=selCode!=='';
+  var c1Ok=ck1El.checked;
+  var c2Ok=ck2El.checked;
+  var ok=true;
+
+  if(!fnOk){fnEl.classList.add('err');document.getElementById('e-fn').classList.add('on');ok=false}
+  if(!unOk){unEl.classList.add('err');document.getElementById('e-un').classList.add('on');ok=false}
+  if(!ctOk){ctrig.classList.add('err');document.getElementById('e-ct').classList.add('on');ok=false}
+  if(!emOk){emEl.classList.add('err');document.getElementById('e-em').classList.add('on');ok=false}
+  if(!c1Ok){ck1El.classList.add('err');showToast('⚠  Please accept the Privacy Policy');ok=false}
+  if(!c2Ok&&c1Ok){ck2El.classList.add('err');showToast('⚠  Please confirm your passport');ok=false}
+
+  if(!ok){
+    // Shake the button
+    btnNext.classList.remove('shake');
+    void btnNext.offsetWidth; // reflow to restart animation
+    btnNext.classList.add('shake');
+    setTimeout(function(){btnNext.classList.remove('shake')},500);
+    return;
+  }
+
+  goTo(2,'fwd');
+});
+
+
+/* ═══════════════════════════════════════
+   9. BACK BUTTON
+═══════════════════════════════════════ */
+document.getElementById('btnBack').addEventListener('click',function(){goTo(1,'bwd')});
+
+
+/* ═══════════════════════════════════════
+   10. PASSPORT UPLOAD
+═══════════════════════════════════════ */
+var upzone=document.getElementById('upzone');
+var upfile=document.getElementById('upfile');
+var upprev=document.getElementById('upprev');
+var upholder=document.getElementById('upholder');
+var upclear=document.getElementById('upclear');
+var upreplace=document.getElementById('upreplace');
+var btnSubmit=document.getElementById('btnSubmit');
+var passportData=null;
+
+function setSubmitState(){
+  var has=!!passportData;
+  btnSubmit.classList.toggle('locked',!has);
+  btnSubmit.classList.toggle('unlocked',has);
+  btnSubmit.disabled=!has;
+}
+setSubmitState();
+
+function handleFile(file){
+  if(!file) return;
+  if(file.size>8*1024*1024){showToast('⚠  File too large — max 8 MB');return}
+  var ok=['image/jpeg','image/png','image/gif','image/webp','application/pdf'];
+  if(ok.indexOf(file.type)===-1){showToast('⚠  JPG, PNG, or PDF only');return}
+  passportData=file;
+  document.getElementById('e-up').classList.remove('on');
+
+  if(file.type==='application/pdf'){
+    upprev.style.display='none';upprev.classList.remove('show');
+    upholder.innerHTML='<div class="up-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#F92471" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg></div>'
+      +'<p class="up-title" style="color:var(--pink)">PDF Uploaded</p>'
+      +'<p class="up-sub">'+file.name+'</p>';
+    upclear.classList.add('show');upreplace.classList.add('show');upzone.classList.add('has-img');
+    setSubmitState();return;
+  }
+  var r=new FileReader();
+  r.onload=function(ev){
+    upprev.src=ev.target.result;upprev.classList.add('show');
+    upholder.style.display='none';upclear.classList.add('show');upreplace.classList.add('show');
+    upzone.classList.add('has-img');
+    gsap.fromTo(upprev,{opacity:0,scale:.96},{opacity:1,scale:1,duration:.28,ease:'power2.out'});
+    setSubmitState();
+  };
+  r.readAsDataURL(file);
+}
+
+function clearUpload(){
+  passportData=null;upfile.value='';
+  upprev.src='';upprev.classList.remove('show');upprev.style.display='';
+  upholder.style.display='';
+  upholder.innerHTML='<div class="up-ico"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#00C0F8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="3"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg></div>'
+    +'<p class="up-title">Upload Passport Photo</p>'
+    +'<p class="up-sub">Drag &amp; drop or <em style="color:var(--cyan);font-style:normal;font-weight:700;text-decoration:underline">click to browse</em><br>JPG · PNG · PDF — max 8 MB</p>';
+  upclear.classList.remove('show');upreplace.classList.remove('show');upzone.classList.remove('has-img');
+  setSubmitState();
+}
+
+upzone.addEventListener('click',function(e){if(e.target===upclear)return;upfile.click()});
+upfile.addEventListener('change',function(){if(upfile.files&&upfile.files[0])handleFile(upfile.files[0])});
+upclear.addEventListener('click',function(e){e.stopPropagation();clearUpload()});
+upreplace.addEventListener('click',function(e){e.stopPropagation();upfile.click()});
+upzone.addEventListener('dragover',function(e){e.preventDefault();upzone.classList.add('drag')});
+upzone.addEventListener('dragleave',function(){upzone.classList.remove('drag')});
+upzone.addEventListener('drop',function(e){
+  e.preventDefault();upzone.classList.remove('drag');
+  if(e.dataTransfer.files&&e.dataTransfer.files[0])handleFile(e.dataTransfer.files[0]);
+});
+
+
+/* ═══════════════════════════════════════
+   11. SUBMIT
+═══════════════════════════════════════ */
+btnSubmit.addEventListener('click',function(){
+  if(!passportData){
+    document.getElementById('e-up').classList.add('on');
+    gsap.to(upzone,{keyframes:{x:[0,-6,6,-5,5,-3,3,0]},duration:.4,ease:'power2.inOut'});
+    return;
+  }
+  document.getElementById('semail').textContent=emEl.value.trim();
+  goTo(3,'fwd');
+  setTimeout(playSuccess,360);
+});
+
+
+/* ═══════════════════════════════════════
+   12. SUCCESS ANIMATION — Luxury cinematic sequence
+   
+   1. Card lifts slightly (elevation change)
+   2. Ambient glow fades in behind ring
+   3. Ring scales up from centre (power3.out)
+   4. Arc draws precisely (dashoffset sweep)
+   5. Disc fades in with subtle upward rise
+   6. Checkmark draws itself (gradient stroke)
+   7. Hairline rule expands left-to-right
+   8. Badge fades + slides up (clip reveal)
+   9. Title — words unmask with clip path
+  10. Sub text fades up
+  11. Divider line expands
+/* ═══════════════════════════════════════
+   12. SUCCESS ANIMATION — Modern Luxury
+   Cinematic, editorial, refined.
+   No confetti, no playful bounce.
+   Dark panel reveal, arc sweep, measured
+   word reveals, ambient particle aura.
+═══════════════════════════════════════ */
+function playSuccess(){
+  var arc     = document.getElementById('sarc');
+  var sck     = document.getElementById('sck');
+  var sring   = document.getElementById('sring');
+  var sdisc   = document.getElementById('sdisc');
+  var sbadge  = document.getElementById('sbadge');
+  var stitle  = document.getElementById('stitle');
+  var ssub    = document.getElementById('ssub');
+  var sbook   = document.getElementById('btnBook');
+  var sline   = document.getElementById('sline');
+  var overlay = document.getElementById('sucOverlay');
+  var card    = document.getElementById('card');
+  var suc     = document.getElementById('suc');
+
+  // ── Reset everything ──
+  gsap.set(overlay,  {opacity:0});
+  gsap.set(sring,    {opacity:0, scale:.82, y:6});
+  gsap.set(sdisc,    {opacity:0, scale:.88});
+  gsap.set([sbadge,stitle,ssub,sbook], {opacity:0, y:16});
+  gsap.set(sline,    {width:'0%'});
+  gsap.set(arc,      {strokeDashoffset:314.16});
+  gsap.set(sck,      {strokeDashoffset:40});
+
+  var tl = gsap.timeline({defaults:{ease:'power3.out'}});
+
+  /* ─── Phase 1: Dark reveal 0–0.6s ─── */
+  // Overlay fades to black — dramatic scene-set
+  tl.to(overlay, {opacity:1, duration:.55, ease:'power2.inOut'}, 0);
+
+  // Card lifts very slightly
+  tl.to(card, {
+    boxShadow:'0 60px 100px rgba(0,0,0,.14), 0 16px 40px rgba(0,192,248,.12)',
+    duration:.7, ease:'power2.out'
+  }, 0.05);
+
+  /* ─── Phase 2: Icon appears 0.35–1.4s ─── */
+  // Ring materialises — no bounce, clean power ease
+  tl.to(sring, {opacity:1, scale:1, y:0, duration:.6, ease:'power2.out'}, 0.35);
+
+  // Arc draws — the centrepiece, slow and deliberate
+  tl.to(arc, {strokeDashoffset:0, duration:1.15, ease:'power2.inOut'}, 0.5);
+
+  // Ambient particle aura fires when arc is ~40% done
+  tl.call(function(){ runAura(suc); }, null, 0.9);
+
+  // Disc materialises — fade only, no scale bounce
+  tl.to(sdisc, {opacity:1, scale:1, duration:.45, ease:'power2.out'}, 1.1);
+
+  // Checkmark draws slowly and surely
+  tl.to(sck, {strokeDashoffset:0, duration:.52, ease:'power2.inOut'}, 1.35);
+
+  /* ─── Phase 3: Ring glow pulse — once, restrained ─── */
+  tl.to(sring, {
+    filter:'drop-shadow(0 0 14px rgba(0,192,248,.55))',
+    duration:.35, ease:'power2.out'
+  }, 1.72);
+  tl.to(sring, {
+    filter:'drop-shadow(0 0 4px rgba(0,192,248,.18))',
+    duration:1.1, ease:'power2.inOut'
+  }, 2.07);
+
+  /* ─── Phase 4: Content reveals 1.75–2.8s ─── */
+  // Hairline rule sweeps out
+  tl.to(sline, {width:'56%', duration:.65, ease:'power3.out'}, 1.78);
+
+  // Badge — opacity + subtle translate, no back.out
+  tl.to(sbadge, {opacity:1, y:0, duration:.42, ease:'power2.out'}, 1.9);
+
+  // Title — editorial word mask
+  revealWords(stitle, tl, 2.05);
+
+  // Sub text
+  tl.to(ssub, {opacity:1, y:0, duration:.45, ease:'power2.out'}, 2.45);
+
+  // Book button — clean rise, one-time
+  tl.to(sbook, {opacity:1, y:0, duration:.48, ease:'power2.out'}, 2.62);
+}
+
+/* ── Editorial word-mask reveal ──
+   Each word clips in from left, professional and measured */
+function revealWords(el, tl, at){
+  tl.call(function(){
+    var raw = el.innerHTML;
+    var parts = raw.replace(/<br\s*\/?>/gi, '[[BR]]').split(' ');
+    el.innerHTML = parts.map(function(w){
+      if(w==='[[BR]]') return '<br>';
+      return '<span style="display:inline-block;overflow:hidden;vertical-align:bottom">'
+           + '<span class="wi" style="display:inline-block;transform:translateY(100%);opacity:0">'+w+'</span>'
+           + '</span>';
+    }).join(' ');
+    gsap.set(el, {opacity:1, y:0});
+    gsap.to(el.querySelectorAll('.wi'), {
+      y:0, opacity:1,
+      duration:.52, stagger:.09,
+      ease:'power3.out'
+    });
+  }, null, at);
+  tl.to(el, {opacity:1, y:0, duration:.01}, at);
+}
+
+/* ── Ambient particle aura ──
+   Slow-rising luminous orbs — luxury, not confetti */
+function runAura(container){
+  var canvas = document.getElementById('suc-canvas');
+  if(!canvas) return;
+  var rect = container.getBoundingClientRect();
+  canvas.width  = rect.width;
+  canvas.height = rect.height;
+  var ctx2 = canvas.getContext('2d');
+
+  // Centre (ring sits centred near the top third)
+  var sringEl = document.getElementById('sring');
+  var sr = sringEl.getBoundingClientRect();
+  var cx = (sr.left + sr.width  / 2) - rect.left;
+  var cy = (sr.top  + sr.height / 2) - rect.top;
+
+  // Create orbs — slow, drifting upward
+  var orbs = [];
+  var ORBS = 22;
+  for(var i = 0; i < ORBS; i++){
+    var angle = (Math.random() * Math.PI * 2);
+    var spawnR = 20 + Math.random() * 35;
+    var color = Math.random() > 0.55 ? 'rgba(0,192,248,' : 'rgba(249,36,113,';
+    orbs.push({
+      x:  cx + Math.cos(angle) * spawnR,
+      y:  cy + Math.sin(angle) * spawnR,
+      vx: (Math.random() - 0.5) * 0.35,
+      vy: -(0.25 + Math.random() * 0.5),   // drift upward
+      r:  1 + Math.random() * 2.2,
+      alpha: 0,
+      maxAlpha: 0.35 + Math.random() * 0.35,
+      life: 0,
+      maxLife: 120 + Math.floor(Math.random() * 90),
+      color: color,
+      delay: Math.floor(Math.random() * 40)
+    });
+  }
+
+  var frame2 = 0;
+  function tick(){
+    ctx2.clearRect(0, 0, canvas.width, canvas.height);
+    var allDone = true;
+
+    orbs.forEach(function(o){
+      if(frame2 < o.delay){ allDone=false; return; }
+      o.life++;
+      if(o.life > o.maxLife) return;
+      allDone = false;
+
+      var t = o.life / o.maxLife;
+      // Fade in quickly, hold, fade out slowly
+      o.alpha = t < 0.15
+        ? (t / 0.15) * o.maxAlpha
+        : t > 0.6
+          ? o.maxAlpha * (1 - (t - 0.6) / 0.4)
+          : o.maxAlpha;
+
+      o.x += o.vx;
+      o.y += o.vy;
+
+      // Soft glow
+      var grd = ctx2.createRadialGradient(o.x, o.y, 0, o.x, o.y, o.r * 2.8);
+      grd.addColorStop(0, o.color + o.alpha + ')');
+      grd.addColorStop(1, o.color + '0)');
+      ctx2.beginPath();
+      ctx2.arc(o.x, o.y, o.r * 2.8, 0, Math.PI * 2);
+      ctx2.fillStyle = grd;
+      ctx2.fill();
+
+      // Core dot
+      ctx2.beginPath();
+      ctx2.arc(o.x, o.y, o.r, 0, Math.PI * 2);
+      ctx2.fillStyle = o.color + (o.alpha * 1.4) + ')';
+      ctx2.fill();
+    });
+
+    frame2++;
+    if(!allDone || frame2 < 20) requestAnimationFrame(tick);
+    else ctx2.clearRect(0, 0, canvas.width, canvas.height);
+  }
+  tick();
+}
+
+
+/* ═══════════════════════════════════════
+   13. ENTRANCE
+═══════════════════════════════════════ */
+gsap.from('#card',{y:28,opacity:0,duration:.85,ease:'power3.out',delay:.1});
+gsap.from('#p1 .fg,#p1 .ckrow,#p1 .div,#p1 .btn-next',{
+  y:12,opacity:0,duration:.44,stagger:.055,ease:'power2.out',delay:.28
+});
+
+})();
+</script>
+</body>
+</html>
